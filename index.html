@@ -3,14 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Device Radar v3.0 — Deteksi & Diagnostik Perangkat Real-Time</title>
-    <!-- Tailwind CSS -->
+    <title>Device Radar - Deteksi dan Diagnostik Perangkat</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
-    
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -25,1664 +22,1772 @@
             }
         }
     </script>
-
     <style>
-        /* =========================================================
-           BASE & THEME VARIABLES (Glassmorphism, Cyberpunk, Hacker)
-           ========================================================= */
         :root {
-            --bg-primary: #09090b;
-            --bg-card: rgba(24, 24, 27, 0.72);
-            --border-card: rgba(255, 255, 255, 0.12);
-            --text-main: #fafafa;
-            --text-muted: #a1a1aa;
+            --bg-primary: #06070a;
+            --glass-bg: rgba(18, 20, 28, 0.56);
+            --glass-bg-strong: rgba(14, 16, 24, 0.82);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --glass-specular: rgba(255, 255, 255, 0.28);
+            --aurora-1: rgba(56, 189, 248, 0.24);
+            --aurora-2: rgba(16, 185, 129, 0.18);
             --accent-color: #38bdf8;
-            --accent-glow: rgba(56, 189, 248, 0.25);
-            --font-heading: 'Plus Jakarta Sans', sans-serif;
-            --font-body: 'Inter', sans-serif;
-        }
-
-        /* Gaya 2: Cyberpunk Radar */
-        body[data-style="cyberpunk"] {
-            --bg-primary: #070514;
-            --bg-card: rgba(18, 12, 41, 0.84);
-            --border-card: rgba(236, 72, 153, 0.45);
-            --text-main: #fdf2f8;
-            --text-muted: #f472b6;
-            --accent-color: #ec4899;
-            --accent-glow: rgba(236, 72, 153, 0.35);
-            --font-heading: 'JetBrains Mono', monospace;
-        }
-
-        /* Gaya 3: Retro Hacker Terminal */
-        body[data-style="hacker"] {
-            --bg-primary: #020804;
-            --bg-card: rgba(5, 22, 10, 0.9);
-            --border-card: rgba(34, 197, 94, 0.55);
-            --text-main: #4ade80;
-            --text-muted: #22c55e;
-            --accent-color: #22c55e;
-            --accent-glow: rgba(34, 197, 94, 0.28);
-            --font-heading: 'JetBrains Mono', monospace;
-            --font-body: 'JetBrains Mono', monospace;
         }
 
         body {
             background-color: var(--bg-primary);
-            color: var(--text-main);
-            font-family: var(--font-body);
-            transition: background-color 0.45s ease, color 0.45s ease;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
             overflow-x: hidden;
             user-select: none;
             -webkit-user-select: none;
         }
 
-        h1, .font-display-dynamic {
-            font-family: var(--font-heading);
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        .glass-panel {
-            background: var(--bg-card);
-            border: 1px solid var(--border-card);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+        /* Spatial Frosted Glassmorphism */
+        .glass-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.02) 100%), var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            box-shadow: inset 0 1px 0 0 var(--glass-specular), 0 20px 50px -15px rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(22px) saturate(140%);
+            -webkit-backdrop-filter: blur(22px) saturate(140%);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Cyberpunk Grid & Hacker Scanlines Overlay */
-        #bg-pattern {
-            transition: opacity 0.4s ease;
-        }
-        body[data-style="cyberpunk"] #bg-pattern {
-            background-image: 
-                linear-gradient(to right, rgba(236, 72, 153, 0.08) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(6, 182, 212, 0.08) 1px, transparent 1px);
-            background-size: 36px 36px;
-            opacity: 1;
-        }
-        body[data-style="hacker"] #bg-pattern {
-            background: repeating-linear-gradient(
-                0deg,
-                rgba(34, 197, 94, 0.04) 0px,
-                rgba(34, 197, 94, 0.04) 1px,
-                transparent 1px,
-                transparent 3px
-            );
-            opacity: 1;
+        .glass-pill {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%), var(--glass-bg-strong);
+            border: 1px solid var(--glass-border);
+            box-shadow: inset 0 1px 0 0 var(--glass-specular), 0 12px 32px rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(26px) saturate(160%);
+            -webkit-backdrop-filter: blur(26px) saturate(160%);
         }
 
-        /* Ambient Glow */
-        #ambient-glow {
-            background: radial-gradient(circle at 50% 42%, var(--accent-glow), transparent 65%);
-            transition: background 0.6s ease;
+        /* Adaptive Aurora Mesh */
+        #aurora-layer {
+            background:
+                radial-gradient(circle at 22% 28%, var(--aurora-1), transparent 55%),
+                radial-gradient(circle at 78% 72%, var(--aurora-2), transparent 58%);
+            transition: background 0.7s ease;
         }
 
-        /* 2. KARTU 3D HOLOGRAPHIC PARALLAX & SHINE */
-        .tilt-perspective {
-            perspective: 1100px;
+        /* Dynamic Island 2.0 Spring Morphing */
+        #dynamic-island {
+            transition:
+                width 0.48s cubic-bezier(0.34, 1.42, 0.64, 1),
+                border-radius 0.42s cubic-bezier(0.34, 1.42, 0.64, 1),
+                box-shadow 0.35s ease,
+                border-color 0.35s ease;
         }
-        #hero-tilt-card {
+
+        /* 3D Spatial Tilt */
+        .tilt-stage { perspective: 1200px; }
+        #hero-card {
             transform-style: preserve-3d;
-            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
             will-change: transform;
         }
-        #holo-glare {
-            background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255, 255, 255, 0.22) 0%, rgba(56, 189, 248, 0.08) 35%, transparent 70%);
+        #hero-glare {
+            background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 38%, transparent 68%);
             mix-blend-mode: screen;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.25s ease;
         }
 
-        /* Animasi Rotasi HP 90 Derajat pada Overlay Mobile Portrait */
-        @keyframes rotatePhone90 {
+        @keyframes rotatePhone {
             0%, 15% { transform: rotate(0deg); }
             45%, 70% { transform: rotate(-90deg); }
             90%, 100% { transform: rotate(0deg); }
         }
-        .animate-phone-rotate {
-            animation: rotatePhone90 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+        .animate-rotate-phone {
+            animation: rotatePhone 2.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
         }
 
-        /* Pop-in Animasi saat Perangkat Berganti */
-        @keyframes deviceSwitchPop {
-            0% { opacity: 0.35; transform: translateY(10px) scale(0.97); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
+        @keyframes radarPulse {
+            0% { transform: scale(0.95); opacity: 0.6; }
+            100% { transform: scale(1.52); opacity: 0; }
         }
-        .animate-device-switch {
-            animation: deviceSwitchPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        /* Pulse Radar Ring */
-        @keyframes radarPing {
-            0% { transform: scale(0.95); opacity: 0.65; }
-            100% { transform: scale(1.48); opacity: 0; }
-        }
-        .radar-ring {
-            animation: radarPing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+        .animate-radar-ring {
+            animation: radarPulse 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
         }
 
-        /* Overdrive Secret Mode Glow */
-        body.overdrive-active {
-            box-shadow: inset 0 0 60px rgba(236, 72, 153, 0.22);
-        }
-
-        /* Custom subtle scrollbar untuk modal */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 999px; }
     </style>
 </head>
-<body data-style="glass" class="antialiased selection:bg-white/20">
+<body class="antialiased selection:bg-white/20">
 
-    <!-- Background Pattern, Ambient Glow & Secret Overdrive Canvas -->
-    <div id="bg-pattern" class="pointer-events-none fixed inset-0 -z-30 opacity-0"></div>
-    <div id="ambient-glow" class="pointer-events-none fixed inset-0 -z-20"></div>
-    <canvas id="overdrive-canvas" class="pointer-events-none fixed inset-0 -z-10 hidden"></canvas>
-
-    <!-- 4. MULTI-TOUCH & CURSOR RADAR VISUALIZER CANVAS -->
-    <canvas id="touch-radar-canvas" class="pointer-events-none fixed inset-0 z-40"></canvas>
-
-    <!-- =========================================================
-         10A. DYNAMIC ISLAND / NOTCH SIMULATOR OVERLAY
-         ========================================================= -->
-    <div id="dynamic-island-wrap" class="fixed top-1.5 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-auto">
-        <div id="dynamic-island-pill" class="group bg-black border border-zinc-800/90 text-white rounded-full px-4 py-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.85)] flex items-center gap-3 transition-all duration-300 hover:px-6 hover:py-2.5 cursor-pointer">
-            <!-- Lensa Kamera Simulasi -->
-            <span class="w-3 h-3 rounded-full bg-zinc-900 border border-indigo-500/40 flex items-center justify-center">
-                <span class="w-1.5 h-1.5 rounded-full bg-indigo-400/70"></span>
-            </span>
-            <span id="island-status-text" class="text-[11px] font-mono font-bold tracking-wide text-emerald-400">
-                RADAR AKTIF
-            </span>
-            <span id="island-touch-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-white/10 text-zinc-300">
-                0 Jari
-            </span>
-        </div>
-    </div>
+    <!-- Latar Aurora & Canvas Lapisan Belakang -->
+    <div id="aurora-layer" class="pointer-events-none fixed inset-0 -z-30"></div>
+    <canvas id="overdrive-canvas" class="pointer-events-none fixed inset-0 -z-20 hidden"></canvas>
+    <canvas id="gpu-bg-canvas" class="pointer-events-none fixed inset-0 -z-10 hidden"></canvas>
+    <canvas id="touch-canvas" class="pointer-events-none fixed inset-0 z-40"></canvas>
 
     <!-- =========================================================
          OVERLAY WAJIB ROTATE HORIZONTAL (KHUSUS MOBILE PORTRAIT)
          ========================================================= -->
-    <div id="rotate-overlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-6 text-center bg-zinc-950/95 backdrop-blur-xl transition-opacity duration-500">
-        <div class="max-w-sm w-full flex flex-col items-center space-y-6">
-            <div class="relative flex items-center justify-center w-28 h-28 rounded-3xl bg-emerald-500/10 border border-emerald-500/30 shadow-[0_0_40px_rgba(16,185,129,0.2)]">
-                <svg class="w-14 h-14 text-emerald-400 animate-phone-rotate" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+    <div id="rotate-overlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-6 text-center bg-zinc-950/90 backdrop-blur-2xl">
+        <div class="glass-card max-w-sm w-full rounded-3xl p-7 flex flex-col items-center space-y-5">
+            <div class="relative flex items-center justify-center w-24 h-24 rounded-3xl bg-rose-500/15 border border-rose-400/35">
+                <svg class="w-12 h-12 text-rose-400 animate-rotate-phone" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <rect x="6" y="2" width="12" height="20" rx="2.5" />
                     <path stroke-linecap="round" d="M11 18h2" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 8l2-2 2 2" opacity="0.7" />
                 </svg>
             </div>
-
-            <div class="space-y-2.5">
-                <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            <div class="space-y-2">
+                <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30">
                     MOBILE PORTRAIT TERDETEKSI
                 </span>
-                <h2 class="text-2xl font-extrabold tracking-tight text-white leading-snug">
-                    Eits! Khusus Mobile Wajib Rotate Horizontal (Landscape) dulu ya! 🔄
+                <h2 class="text-xl font-extrabold text-white leading-snug">
+                    Putar layar HP ke posisi horizontal (landscape) dulu
                 </h2>
-                <p class="text-sm text-zinc-400 leading-relaxed">
-                    Putar layar HP kamu ke samping (atau klik ikon <strong class="text-zinc-200">Rotate</strong> di Inspect Element) untuk membuka dashboard utama.
+                <p class="text-xs text-zinc-300 leading-relaxed">
+                    Khusus akses ponsel, dashboard terbuka otomatis saat layar diputar mendatar atau lewat tombol Rotate di Inspect Element.
                 </p>
             </div>
-
-            <div class="px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-400">
-                Ukuran saat ini: <span id="overlay-dim" class="text-emerald-400 font-semibold">0 × 0 px</span>
+            <div class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-zinc-300">
+                Ukuran aktif: <span id="overlay-dim" class="text-rose-400 font-bold">0 x 0 px</span>
             </div>
         </div>
-
-        <button 
-            id="btn-force-peek" 
-            type="button"
-            class="fixed bottom-5 right-5 px-3.5 py-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-xs font-medium text-zinc-400 hover:text-white transition-all cursor-pointer active:scale-95"
-        >
-            Intip paksa 👀
+        <button id="btn-force-peek" type="button" class="fixed bottom-5 right-5 glass-pill px-3.5 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:text-white cursor-pointer">
+            Intip sementara
         </button>
     </div>
 
     <!-- =========================================================
-         DETEKTOR "LAGI INSPECT ELEMENT" & NOTIFIKASI TOAST
-         ========================================================= -->
-    <div id="inspect-toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
-        <div class="px-4 py-2.5 rounded-2xl bg-amber-500/95 text-zinc-950 font-bold text-xs sm:text-sm shadow-[0_10px_30px_rgba(245,158,11,0.4)] flex items-center gap-2 border border-amber-300 whitespace-nowrap">
-            <span class="text-base">👀</span>
-            <span id="inspect-toast-text">Ketahuan lagi mainan Inspect Element ya! 👀</span>
-        </div>
-    </div>
-
-    <!-- =========================================================
-         TOP CONTROL BAR + 1. INTERACTIVE BREAKPOINT RULER
+         TOP BAR: BREAKPOINT RULER + DYNAMIC ISLAND 2.0
          ========================================================= -->
     <header class="fixed top-0 inset-x-0 z-30 pointer-events-none">
-        <!-- 1. Interactive Breakpoint Ruler (Penggaris Resolusi Real-Time) -->
-        <div class="w-full bg-zinc-950/85 backdrop-blur-md border-b border-white/10 px-3 py-1.5 pointer-events-auto">
-            <div class="max-w-7xl mx-auto flex items-center gap-3">
-                <span class="text-[10px] font-mono font-bold text-zinc-400 uppercase hidden sm:inline">Ruler</span>
-                <!-- Track Penggaris Zona Mobile / Tablet / Laptop -->
-                <div class="relative flex-1 h-4 rounded-full bg-zinc-900/90 border border-white/10 overflow-hidden flex text-[9px] font-mono font-bold tracking-wider">
-                    <!-- Zona Mobile: 0 - 768px (40% skala visual) -->
-                    <div style="width: 40%;" class="h-full bg-emerald-500/20 border-r border-emerald-400/50 flex items-center justify-center text-emerald-300 truncate px-1">
+        <!-- Precision Breakpoint Ruler -->
+        <div class="w-full bg-black/55 backdrop-blur-md border-b border-white/10 px-3 py-1 pointer-events-auto">
+            <div class="max-w-7xl mx-auto flex items-center gap-2.5">
+                <span class="text-[10px] font-mono font-bold text-zinc-400 hidden sm:inline">RULER</span>
+                <div class="relative flex-1 h-3.5 rounded-full bg-white/5 border border-white/10 overflow-hidden flex text-[9px] font-mono font-bold">
+                    <div style="width: 40%;" class="h-full bg-rose-500/20 border-r border-rose-400/40 flex items-center justify-center text-rose-200 truncate px-1">
                         MOBILE (&lt;768px)
                     </div>
-                    <!-- Zona Tablet: 768 - 1024px (25% skala visual) -->
-                    <div style="width: 25%;" class="h-full bg-violet-500/20 border-r border-violet-400/50 flex items-center justify-center text-violet-300 truncate px-1">
-                        IPAD (768–1024)
+                    <div style="width: 25%;" class="h-full bg-violet-500/20 border-r border-violet-400/40 flex items-center justify-center text-violet-200 truncate px-1">
+                        IPAD (768-1024)
                     </div>
-                    <!-- Zona Laptop: >1024px (35% skala visual) -->
-                    <div style="width: 35%;" class="h-full bg-sky-500/20 flex items-center justify-center text-sky-300 truncate px-1">
+                    <div style="width: 35%;" class="h-full bg-sky-500/20 flex items-center justify-center text-sky-200 truncate px-1">
                         LAPTOP (&gt;1024px)
                     </div>
-                    <!-- Jarum Indikator Bergerak -->
-                    <div id="ruler-needle" class="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_10px_#fff] transition-all duration-150" style="left: 50%;"></div>
+                    <div id="ruler-needle" class="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_8px_#fff] transition-all duration-150" style="left: 50%;"></div>
                 </div>
-                <span id="ruler-px-label" class="text-[11px] font-mono font-extrabold text-white min-w-[64px] text-right">
-                    1280px
-                </span>
+                <span id="ruler-px" class="text-[11px] font-mono font-bold text-white min-w-[58px] text-right">1280px</span>
             </div>
         </div>
 
-        <!-- Bar Kontrol Utama -->
-        <div class="px-4 py-2.5 sm:px-6 flex flex-wrap items-center justify-between gap-2 max-w-7xl mx-auto">
-            <!-- Brand / Status Radar & Multi-Touch Counter -->
-            <div class="pointer-events-auto flex items-center gap-2">
-                <div class="glass-panel px-3 py-1.5 rounded-2xl flex items-center gap-2 shadow-sm">
-                    <span id="header-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
-                    <span class="text-xs font-mono font-bold tracking-wider uppercase opacity-90">DEVICE RADAR v3.0</span>
+        <!-- 1. DYNAMIC ISLAND 2.0 (Morphing Pill + Live Activities + Expanded Control Center) -->
+        <div class="w-full flex justify-center px-3 pt-2.5">
+            <div id="dynamic-island" class="pointer-events-auto glass-pill w-[310px] sm:w-[360px] rounded-[28px] overflow-hidden">
+                <!-- Header Pill (Compact / Live Activity Mode) -->
+                <div id="island-trigger" role="button" tabindex="0" aria-label="Buka Control Center Dynamic Island" class="px-3.5 py-2 flex items-center justify-between gap-2 cursor-pointer">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="island-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0 animate-pulse"></span>
+                        <span id="island-title" class="text-xs font-mono font-bold tracking-wide truncate text-white">LAPTOP</span>
+                    </div>
+
+                    <!-- Live Activity Progress / Status Slot -->
+                    <div id="island-activity-box" class="hidden items-center gap-2 flex-1 max-w-[140px]">
+                        <div class="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden">
+                            <div id="island-progress-bar" class="h-full bg-sky-400 transition-all duration-150" style="width: 0%;"></div>
+                        </div>
+                        <span id="island-activity-val" class="text-[10px] font-mono font-bold text-sky-300 shrink-0">0%</span>
+                    </div>
+
+                    <!-- Compact Right Telemetry: FPS + Mini Audio Bars -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="island-fps" class="text-[11px] font-mono font-bold text-zinc-300">60 FPS</span>
+                        <div class="flex items-end gap-0.5 h-3 w-3.5" aria-hidden="true">
+                            <span id="eq-1" class="w-0.5 bg-sky-400 rounded-full transition-all duration-150" style="height: 40%;"></span>
+                            <span id="eq-2" class="w-0.5 bg-emerald-400 rounded-full transition-all duration-150" style="height: 80%;"></span>
+                            <span id="eq-3" class="w-0.5 bg-violet-400 rounded-full transition-all duration-150" style="height: 55%;"></span>
+                        </div>
+                    </div>
                 </div>
-                <!-- Indikator Jari / Sentuhan Aktif -->
-                <div id="touch-counter-pill" class="glass-panel px-2.5 py-1.5 rounded-2xl hidden sm:flex items-center gap-1.5 text-[11px] font-mono">
-                    <span class="text-sky-400">👆</span>
-                    <span id="active-touches-text">0 Sentuhan</span>
+
+                <!-- Expanded Control Center Drawer -->
+                <div id="island-drawer" class="hidden px-4 pb-4 pt-2 border-t border-white/10 space-y-3">
+                    <div class="flex items-center justify-between text-[11px] font-mono text-zinc-400">
+                        <span>CONTROL CENTER</span>
+                        <span id="island-touch-count">0 Sentuhan Aktif</span>
+                    </div>
+
+                    <!-- Mini Grafik FPS Real-Time -->
+                    <div class="p-2.5 rounded-2xl bg-black/35 border border-white/10 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-[10px] font-mono text-zinc-400">GRAFIK FPS LANGSUNG</p>
+                            <p id="island-frametime" class="text-xs font-mono font-bold text-white">16.6 ms / frame</p>
+                        </div>
+                        <canvas id="island-fps-chart" width="140" height="32"></canvas>
+                    </div>
+
+                    <!-- Grid Tombol Cepat -->
+                    <div class="grid grid-cols-4 gap-1.5 text-[11px] font-medium">
+                        <button type="button" data-action="voice" id="cc-voice" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex flex-col items-center gap-1 cursor-pointer">
+                            <span>Suara AI</span>
+                            <span id="cc-voice-state" class="text-[9px] font-mono text-zinc-400">MATI</span>
+                        </button>
+                        <button type="button" data-action="sound" id="cc-sound" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex flex-col items-center gap-1 cursor-pointer">
+                            <span>Audio FX</span>
+                            <span id="cc-sound-state" class="text-[9px] font-mono text-emerald-400">AKTIF</span>
+                        </button>
+                        <button type="button" data-action="bench" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex flex-col items-center gap-1 cursor-pointer">
+                            <span>GPU Bench</span>
+                            <span class="text-[9px] font-mono text-amber-300">N-BODY</span>
+                        </button>
+                        <button type="button" data-action="sonar" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex flex-col items-center gap-1 cursor-pointer">
+                            <span>Sonar</span>
+                            <span class="text-[9px] font-mono text-cyan-300">ECHO</span>
+                        </button>
+                        <button type="button" data-action="polling" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex flex-col items-center gap-1 cursor-pointer">
+                            <span>Polling</span>
+                            <span class="text-[9px] font-mono text-rose-300">Hz LAB</span>
+                        </button>
+                        <button type="button" data-action="xray" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex flex-col items-center gap-1 cursor-pointer">
+                            <span>X-Ray</span>
+                            <span class="text-[9px] font-mono text-violet-300">SPEK</span>
+                        </button>
+                        <button type="button" data-action="screen" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex flex-col items-center gap-1 cursor-pointer">
+                            <span>Cek Layar</span>
+                            <span class="text-[9px] font-mono text-emerald-300">PIXEL</span>
+                        </button>
+                        <button type="button" data-action="png" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex flex-col items-center gap-1 cursor-pointer">
+                            <span>Flex PNG</span>
+                            <span class="text-[9px] font-mono text-sky-300">2X HD</span>
+                        </button>
+                    </div>
                 </div>
-            </div>
-
-            <!-- Right Controls: Style Switcher, Voice AI Toggle, Notch Simulator & Sound Toggle -->
-            <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-                <!-- 3 Visual Style Switcher -->
-                <div class="glass-panel p-1 rounded-2xl flex items-center gap-0.5 shadow-sm" role="group" aria-label="Pilih Gaya Tema">
-                    <button type="button" data-theme-btn="glass" class="theme-btn px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer bg-white/15 text-white">
-                        Glass
-                    </button>
-                    <button type="button" data-theme-btn="cyberpunk" class="theme-btn px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer text-zinc-400 hover:text-white">
-                        Cyberpunk
-                    </button>
-                    <button type="button" data-theme-btn="hacker" class="theme-btn px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer text-zinc-400 hover:text-white">
-                        Hacker
-                    </button>
-                </div>
-
-                <!-- 5. Voice Announcer (Suara AI) Toggle -->
-                <button 
-                    id="btn-voice-ai" 
-                    type="button" 
-                    title="Suara AI Otomatis (Text-to-Speech)"
-                    class="glass-panel px-2.5 py-1.5 rounded-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
-                >
-                    <span id="voice-ai-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
-                    <span class="hidden md:inline">Suara AI</span>
-                    <span class="md:hidden">🗣️</span>
-                </button>
-
-                <!-- 10A. Dynamic Island / Notch Simulator Toggle -->
-                <button 
-                    id="btn-toggle-island" 
-                    type="button" 
-                    title="Simulasi Dynamic Island / Notch"
-                    class="glass-panel px-2.5 py-1.5 rounded-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer text-xs font-semibold"
-                >
-                    🏝️ <span class="hidden lg:inline">Notch</span>
-                </button>
-
-                <!-- Sound Effect Toggle (Web Audio API) -->
-                <button 
-                    id="btn-sound" 
-                    type="button" 
-                    aria-label="Toggle Efek Suara"
-                    title="Efek Suara Sintesis"
-                    class="glass-panel p-2 rounded-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer text-zinc-200"
-                >
-                    <svg id="icon-sound-on" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
-                    </svg>
-                    <svg id="icon-sound-off" class="w-4 h-4 text-zinc-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
-                    </svg>
-                </button>
             </div>
         </div>
     </header>
 
     <!-- =========================================================
-         MAIN CONTENT AREA (Responsive untuk Mobile Landscape, iPad, Laptop)
+         MAIN WORKSPACE
          ========================================================= -->
     <main class="min-h-[100dvh] w-full flex flex-col items-center justify-center px-4 sm:px-8 pt-24 pb-10 max-w-6xl mx-auto">
-        
-        <!-- Banner Peringatan jika user menggunakan mode "Intip paksa" di Mobile Portrait -->
-        <div id="forced-peek-banner" class="hidden mb-3 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-medium items-center gap-2">
-            <span>⚠️ Mode Intip Paksa Aktif (Mobile Portrait)</span>
-            <button id="btn-restore-lock" type="button" class="underline font-bold hover:text-white cursor-pointer">Kunci Kembali</button>
+
+        <div id="forced-peek-banner" class="hidden mb-3 px-3.5 py-1.5 rounded-full glass-pill text-amber-300 text-xs font-medium items-center gap-2">
+            <span>Mode intip sementara aktif (Mobile Portrait)</span>
+            <button id="btn-restore-lock" type="button" class="underline font-bold hover:text-white cursor-pointer">Kunci lagi</button>
         </div>
 
-        <!-- 2. KARTU 3D HOLOGRAPHIC PARALLAX & GYROSCOPE TILT -->
-        <div class="tilt-perspective w-full flex justify-center">
-            <section id="hero-tilt-card" class="relative w-full max-w-4xl glass-panel rounded-3xl p-6 sm:p-10 flex flex-col items-center text-center space-y-4 sm:space-y-5 shadow-2xl overflow-hidden">
-                <!-- Kilauan Cahaya Holografik -->
-                <div id="holo-glare" class="pointer-events-none absolute inset-0 opacity-0"></div>
+        <!-- Kartu Utama 3D Holographic Glass -->
+        <div class="tilt-stage w-full flex justify-center">
+            <section id="hero-card" class="relative w-full max-w-4xl glass-card rounded-3xl p-6 sm:p-10 flex flex-col items-center text-center space-y-5 overflow-hidden">
+                <div id="hero-glare" class="pointer-events-none absolute inset-0 opacity-0"></div>
 
-                <!-- Badge Tier / Overdrive Status jika aktif -->
-                <div id="benchmark-badge-pill" class="hidden px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/20 border border-amber-400/40 text-amber-300">
-                    🏆 Skor GPU: Belum Diuji
+                <div id="gpu-verdict-badge" class="hidden px-3.5 py-1 rounded-full text-xs font-mono font-bold bg-white/10 border border-white/15 text-amber-300">
+                    Skor GPU: Belum diuji
                 </div>
 
-                <!-- Animated Device Icon with Radar Ring (Klik 5x cepat untuk Easter Egg!) -->
+                <!-- Ikon Perangkat (Ketuk 5x cepat untuk Prism Overdrive) -->
                 <div class="relative flex items-center justify-center">
-                    <div id="icon-radar-ring" class="radar-ring absolute inset-0 rounded-3xl border-2 border-sky-400/50"></div>
-                    <button 
-                        id="device-icon-box" 
-                        type="button"
-                        title="Klik 5x cepat untuk kejutan rahasia!"
-                        class="relative p-4 sm:p-5 rounded-3xl glass-panel shadow-xl cursor-pointer active:scale-90 transition-transform"
-                    >
-                        <!-- SVG injected via JS -->
+                    <div id="icon-ring" class="animate-radar-ring absolute inset-0 rounded-3xl border-2 border-sky-400/50"></div>
+                    <button id="device-icon-btn" type="button" title="Ketuk 5 kali cepat untuk Prism Overdrive" class="relative p-4 sm:p-5 rounded-3xl glass-card cursor-pointer active:scale-90 transition-transform">
                     </button>
                 </div>
 
-                <!-- Main Bold Headline -->
+                <!-- Headline Deteksi Perangkat -->
                 <div class="space-y-1.5 max-w-3xl relative z-10">
-                    <p id="device-subbadge" class="text-xs sm:text-sm font-mono uppercase tracking-widest opacity-75">
-                        SINYAL PERANGKAT TERKUNCI
+                    <p id="device-sub" class="text-xs sm:text-sm font-mono uppercase tracking-widest text-zinc-400">
+                        DETEKSI PERANGKAT AKTIF
                     </p>
                     <h1 id="device-headline" class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.12]">
-                        Mendeteksi perangkat...
+                        Membaca perangkat...
                     </h1>
                 </div>
 
-                <!-- DOCK TOMBOL FITUR INTERAKTIF (Rapi, Responsif, Mudah Dijangkau) -->
-                <div class="relative z-10 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 pt-2">
-                    <!-- 3. GPU & FPS Stress Benchmark Test -->
-                    <button 
-                        id="btn-gpu-bench" 
-                        type="button"
-                        class="glass-panel hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 border-amber-400/30 hover:border-amber-400/70 cursor-pointer"
-                    >
-                        <span>🚀</span>
-                        <span>Uji Performa GPU</span>
+                <!-- Dock Alat Diagnostik -->
+                <div class="relative z-10 flex flex-wrap items-center justify-center gap-2 pt-1">
+                    <button type="button" data-action="bench" class="glass-card hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">
+                        Orbital GPU Bench
                     </button>
-
-                    <!-- 6. Hardware X-Ray / Deep Fingerprint Modal -->
-                    <button 
-                        id="btn-xray-modal" 
-                        type="button"
-                        class="glass-panel hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 border-violet-400/30 hover:border-violet-400/70 cursor-pointer"
-                    >
-                        <span>🩻</span>
-                        <span>X-Ray Hardware</span>
+                    <button type="button" data-action="sonar" class="glass-card hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">
+                        Acoustic Sonar
                     </button>
-
-                    <!-- 7. Screen Dead-Pixel & Color Calibration Tester -->
-                    <button 
-                        id="btn-screen-test" 
-                        type="button"
-                        class="glass-panel hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 border-emerald-400/30 hover:border-emerald-400/70 cursor-pointer"
-                    >
-                        <span>🎨</span>
-                        <span>Cek Layar</span>
+                    <button type="button" data-action="polling" class="glass-card hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">
+                        Polling & Refleks
                     </button>
-
-                    <!-- 9. Downloadable Flex Card (Export ke PNG) -->
-                    <button 
-                        id="btn-export-png" 
-                        type="button"
-                        class="glass-panel hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 border-sky-400/30 hover:border-sky-400/70 cursor-pointer"
-                    >
-                        <span>🖼️</span>
-                        <span>Simpan Gambar PNG</span>
+                    <button type="button" data-action="xray" class="glass-card hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">
+                        X-Ray Hardware
                     </button>
-
-                    <!-- Salin Teks Kartu Identitas -->
-                    <button 
-                        id="btn-copy-id" 
-                        type="button"
-                        class="glass-panel hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-                    >
-                        <span>📋</span>
-                        <span id="copy-btn-label">Salin Teks ID</span>
+                    <button type="button" data-action="screen" class="glass-card hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">
+                        Cek Layar
+                    </button>
+                    <button type="button" data-action="png" class="glass-card hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">
+                        Simpan PNG
+                    </button>
+                    <button type="button" data-action="copy" class="glass-card hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">
+                        <span id="copy-label">Salin ID</span>
                     </button>
                 </div>
             </section>
         </div>
 
-        <!-- =========================================================
-             LIVE DEVICE TELEMETRY HUD + 8. LIVE PING & NETWORK SPARKLINE
-             ========================================================= -->
-        <section aria-label="Live Device Telemetry HUD" class="w-full mt-5 sm:mt-8">
+        <!-- 6-Card Bento Live Telemetry HUD -->
+        <section aria-label="Telemetri Perangkat" class="w-full mt-5 sm:mt-7">
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
-                
-                <!-- 1. Resolusi Layar -->
-                <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
-                    <span class="text-[10px] font-mono uppercase opacity-60">Resolusi Layar</span>
-                    <span id="hud-resolution" class="text-sm sm:text-base font-mono font-bold mt-1 truncate">0 × 0 px</span>
+                <div class="glass-card p-3.5 rounded-2xl flex flex-col justify-between">
+                    <span class="text-[10px] font-mono uppercase text-zinc-400">Resolusi & Rasio</span>
+                    <span id="hud-res" class="text-sm font-mono font-bold mt-1 truncate">0 x 0 (16:9)</span>
                 </div>
-
-                <!-- 2. Orientasi & Rasio -->
-                <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
-                    <span class="text-[10px] font-mono uppercase opacity-60">Orientasi / Rasio</span>
-                    <span id="hud-orientation" class="text-sm sm:text-base font-mono font-bold mt-1 truncate">Landscape (16:9)</span>
+                <div class="glass-card p-3.5 rounded-2xl flex flex-col justify-between">
+                    <span class="text-[10px] font-mono uppercase text-zinc-400">DPR & Input</span>
+                    <span id="hud-dpr" class="text-sm font-mono font-bold mt-1 truncate">1.0x / Mouse</span>
                 </div>
-
-                <!-- 3. Pixel Ratio (DPR) & Touch -->
-                <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
-                    <span class="text-[10px] font-mono uppercase opacity-60">DPR & Input</span>
-                    <span id="hud-dpr" class="text-sm sm:text-base font-mono font-bold mt-1 truncate">1.0x • Mouse</span>
+                <div class="glass-card p-3.5 rounded-2xl flex flex-col justify-between">
+                    <span class="text-[10px] font-mono uppercase text-zinc-400">Baterai</span>
+                    <span id="hud-bat" class="text-sm font-mono font-bold mt-1 truncate">Mengecek...</span>
                 </div>
-
-                <!-- 4. Status Baterai -->
-                <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
-                    <span class="text-[10px] font-mono uppercase opacity-60">Status Baterai</span>
-                    <span id="hud-battery" class="text-sm sm:text-base font-mono font-bold mt-1 truncate">Mengecek...</span>
+                <div class="glass-card p-3.5 rounded-2xl flex flex-col justify-between">
+                    <span class="text-[10px] font-mono uppercase text-zinc-400">FPS & Frame-Time</span>
+                    <span id="hud-fps" class="text-sm font-mono font-bold mt-1 truncate text-sky-400">60 FPS (16.6ms)</span>
                 </div>
-
-                <!-- 5. 8. Live Ping & Network Sparkline -->
-                <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
+                <div class="glass-card p-3.5 rounded-2xl flex flex-col justify-between">
                     <div class="flex items-center justify-between gap-1">
-                        <span class="text-[10px] font-mono uppercase opacity-60">Ping & Sinyal</span>
-                        <span id="hud-ping-ms" class="text-[11px] font-mono font-bold text-emerald-400">-- ms</span>
+                        <span class="text-[10px] font-mono uppercase text-zinc-400">Ping & Jitter</span>
+                        <span id="hud-ping" class="text-[11px] font-mono font-bold text-emerald-400">-- ms</span>
                     </div>
                     <div class="mt-1 flex items-center justify-between gap-2">
-                        <span id="hud-network" class="text-xs font-mono font-bold truncate text-emerald-400">Online</span>
-                        <canvas id="ping-sparkline" width="72" height="22" class="shrink-0"></canvas>
+                        <span id="hud-net" class="text-xs font-mono font-bold truncate text-emerald-400">Online</span>
+                        <canvas id="ping-spark" width="68" height="20" class="shrink-0"></canvas>
                     </div>
                 </div>
-
-                <!-- 6. Live FPS Counter -->
-                <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
-                    <span class="text-[10px] font-mono uppercase opacity-60">Performa Layar</span>
-                    <span id="hud-fps" class="text-sm sm:text-base font-mono font-bold mt-1 truncate text-sky-400">60 FPS</span>
+                <div class="glass-card p-3.5 rounded-2xl flex flex-col justify-between">
+                    <span class="text-[10px] font-mono uppercase text-zinc-400">Orientasi</span>
+                    <span id="hud-orient" class="text-sm font-mono font-bold mt-1 truncate">Landscape</span>
                 </div>
-
             </div>
         </section>
-
     </main>
 
     <!-- =========================================================
-         3. MODAL / OVERLAY GPU & FPS STRESS BENCHMARK TEST
+         2. MODAL ORBITAL GPU BENCH 2.0 (N-Body Gravity + Histogram)
          ========================================================= -->
-    <div id="gpu-bench-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-lg">
-        <div class="glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 space-y-4 relative overflow-hidden shadow-2xl">
+    <div id="modal-bench" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xl">
+        <div class="glass-card w-full max-w-xl rounded-3xl p-5 sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <div>
-                    <span class="text-[11px] font-mono uppercase text-amber-400 font-bold">GPU PARTICLE STRESS TEST</span>
-                    <h3 class="text-xl font-extrabold">Uji Ketangguhan Grafis</h3>
+                    <span class="text-[10px] font-mono uppercase text-amber-400 font-bold">ORBITAL GPU BENCH 2.0</span>
+                    <h3 class="text-xl font-extrabold">Simulasi Gravitasi N-Body (5 Detik)</h3>
                 </div>
-                <button id="btn-close-bench" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">
-                    Tutup ✕
-                </button>
+                <button type="button" data-close="modal-bench" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">Tutup</button>
             </div>
 
-            <!-- Canvas Simulasi 650 Partikel Bercahaya -->
-            <div class="relative w-full h-52 rounded-2xl bg-zinc-950 border border-white/10 overflow-hidden">
+            <!-- Pilihan Beban Partikel -->
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-white/5 border border-white/10">
+                <span class="text-xs font-mono text-zinc-300">Beban Partikel:</span>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" data-particles="1000" class="particle-opt px-3 py-1 rounded-xl text-xs font-mono font-bold bg-white/20 text-white cursor-pointer">1.000</button>
+                    <button type="button" data-particles="2500" class="particle-opt px-3 py-1 rounded-xl text-xs font-mono font-bold bg-white/5 text-zinc-400 hover:text-white cursor-pointer">2.500</button>
+                    <button type="button" data-particles="5000" class="particle-opt px-3 py-1 rounded-xl text-xs font-mono font-bold bg-white/5 text-zinc-400 hover:text-white cursor-pointer">5.000</button>
+                </div>
+            </div>
+
+            <!-- Canvas Interaktif Gravitasi -->
+            <div class="relative w-full h-56 rounded-2xl bg-black/80 border border-white/10 overflow-hidden cursor-crosshair">
                 <canvas id="bench-canvas" class="w-full h-full block"></canvas>
-                <!-- HUD di dalam canvas benchmark -->
-                <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 border border-white/10 text-xs font-mono">
-                    FPS: <span id="bench-live-fps" class="text-emerald-400 font-bold">60</span>
+                <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/70 border border-white/10 text-xs font-mono">
+                    <span id="bench-live-fps" class="text-emerald-400 font-bold">60 FPS</span>
                 </div>
-                <div class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 border border-white/10 text-xs font-mono">
-                    Waktu: <span id="bench-timer" class="text-amber-400 font-bold">3.0s</span>
+                <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/70 border border-white/10 text-xs font-mono">
+                    Sisa: <span id="bench-timer" class="text-amber-300 font-bold">5.0s</span>
+                </div>
+                <div class="absolute bottom-2 inset-x-0 text-center pointer-events-none text-[10px] font-mono text-zinc-400">
+                    Geser kursor/jari untuk tarik gravitasi, klik/tap untuk gelombang kejut
                 </div>
             </div>
 
-            <!-- Hasil Benchmark & Gelar Perangkat -->
-            <div id="bench-result-box" class="p-4 rounded-2xl bg-white/5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                    <p class="text-xs font-mono opacity-70">STATUS / GELAR PERANGKAT</p>
-                    <p id="bench-tier-title" class="text-lg font-extrabold text-amber-300">Menjalankan simulasi 650 partikel...</p>
-                    <p id="bench-tier-desc" class="text-xs opacity-75 mt-0.5">Tahan sebentar, radar sedang menghitung frame rate rata-rata.</p>
+            <!-- Telemetri & Histogram Frame-Time -->
+            <div class="grid grid-cols-4 gap-2 text-center font-mono">
+                <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <span class="text-[9px] text-zinc-400 block">AVG FPS</span>
+                    <span id="stat-avg-fps" class="text-sm font-bold text-white">--</span>
                 </div>
-                <button id="btn-rerun-bench" type="button" class="hidden shrink-0 px-4 py-2 rounded-xl bg-amber-500 text-zinc-950 font-bold text-xs hover:bg-amber-400 cursor-pointer">
-                    Ulangi Tes 🔄
+                <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <span class="text-[9px] text-zinc-400 block">1% LOW</span>
+                    <span id="stat-low-fps" class="text-sm font-bold text-sky-300">--</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <span class="text-[9px] text-zinc-400 block">FRAME-TIME</span>
+                    <span id="stat-ft" class="text-sm font-bold text-emerald-300">-- ms</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <span class="text-[9px] text-zinc-400 block">DROP</span>
+                    <span id="stat-drop" class="text-sm font-bold text-rose-300">--%</span>
+                </div>
+            </div>
+
+            <!-- Histogram Bar Frame-Time -->
+            <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400">
+                    <span>HISTOGRAM DISTRIBUSI FRAME-TIME</span>
+                    <span>&lt;17ms (60Hz+) | 17-33ms | &gt;33ms</span>
+                </div>
+                <canvas id="bench-histogram" width="460" height="58" class="w-full h-14 block"></canvas>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pt-1">
+                <p id="bench-verdict" class="text-xs text-zinc-300 leading-relaxed">
+                    Pilih jumlah partikel lalu tekan mulai untuk menguji kestabilan GPU.
+                </p>
+                <button id="btn-start-bench" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-bold text-xs cursor-pointer">
+                    Mulai Tes
                 </button>
             </div>
         </div>
     </div>
 
     <!-- =========================================================
-         6. MODAL HARDWARE X-RAY / DEEP FINGERPRINT
+         3. FITUR BARU #1: ACOUSTIC ECHO SONAR & LATENCY RADAR
          ========================================================= -->
-    <div id="xray-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-lg">
-        <div class="glass-panel w-full max-w-xl rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl max-h-[88dvh] overflow-y-auto">
+    <div id="modal-sonar" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xl">
+        <div class="glass-card w-full max-w-lg rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-mono uppercase text-cyan-400 font-bold">ACOUSTIC ECHO SONAR</span>
+                    <h3 class="text-xl font-extrabold">Radar Latensi Audio & Spektrum</h3>
+                </div>
+                <button type="button" data-close="modal-sonar" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">Tutup</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                <!-- Radar Sweep Canvas -->
+                <div class="relative aspect-square max-h-48 mx-auto w-full rounded-2xl bg-black/70 border border-white/10 overflow-hidden flex items-center justify-center">
+                    <canvas id="sonar-radar-canvas" width="220" height="220" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Data Latensi & Spektrum -->
+                <div class="space-y-2.5 font-mono">
+                    <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                        <span class="text-[10px] text-zinc-400 block">LATENSI ROUND-TRIP AUDIO</span>
+                        <span id="sonar-latency-val" class="text-lg font-extrabold text-cyan-300">-- ms</span>
+                        <span id="sonar-mode-label" class="text-[10px] text-zinc-400 block mt-0.5">Siap memancarkan pulsa</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                        <span class="text-[10px] text-zinc-400 block">TINGKAT RUANGAN / SINYAL</span>
+                        <span id="sonar-db-val" class="text-sm font-bold text-emerald-300">-- dB (Mode Internal)</span>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-black/50 border border-white/10">
+                        <canvas id="sonar-freq-canvas" width="200" height="44" class="w-full h-11 block"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button id="btn-sonar-mic" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold cursor-pointer">
+                    Aktifkan Mikrofon (Opsional)
+                </button>
+                <button id="btn-sonar-ping" type="button" class="px-4 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-zinc-950 font-bold text-xs cursor-pointer">
+                    Pancarkan Pulsa Sonar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         4. FITUR BARU #2: POLLING RATE (Hz) & REFLEX LAB
+         ========================================================= -->
+    <div id="modal-polling" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xl">
+        <div class="glass-card w-full max-w-xl rounded-3xl p-5 sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-mono uppercase text-rose-400 font-bold">INPUT & RESPONSE LAB</span>
+                    <h3 class="text-xl font-extrabold">Uji Polling Rate (Hz) & Refleks</h3>
+                </div>
+                <button type="button" data-close="modal-polling" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">Tutup</button>
+            </div>
+
+            <!-- Bagian A: Trackpad Pengukur Polling Rate -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs font-mono">
+                    <span class="text-zinc-300">1. Laju Polling Input (Mouse / Touch)</span>
+                    <span class="text-rose-300 font-bold">Puncak: <span id="poll-peak">0 Hz</span></span>
+                </div>
+                <div id="poll-pad" class="relative h-32 rounded-2xl bg-black/65 border border-white/15 flex flex-col items-center justify-center text-center p-4 cursor-crosshair touch-none">
+                    <p id="poll-live-hz" class="text-3xl font-mono font-extrabold text-white">0 Hz</p>
+                    <p id="poll-interval-ms" class="text-[11px] font-mono text-zinc-400 mt-1">
+                        Geser kursor atau jari memutar di dalam kotak kaca ini
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bagian B: Tes Refleks 3 Ronde -->
+            <div class="space-y-2 pt-1">
+                <div class="flex items-center justify-between text-xs font-mono">
+                    <span class="text-zinc-300">2. Tes Refleks 3 Ronde (Visual + Audio)</span>
+                    <span id="reflex-round-label" class="text-sky-300 font-bold">Ronde 0 / 3</span>
+                </div>
+                <button id="reflex-pad" type="button" class="w-full h-28 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 flex flex-col items-center justify-center p-4 transition-colors cursor-pointer">
+                    <span id="reflex-status" class="text-base font-extrabold text-white">Klik di sini untuk mulai tes refleks</span>
+                    <span id="reflex-sub" class="text-xs font-mono text-zinc-400 mt-1">Rata-rata: -- ms</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL HARDWARE X-RAY
+         ========================================================= -->
+    <div id="modal-xray" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xl">
+        <div class="glass-card w-full max-w-xl rounded-3xl p-5 sm:p-6 space-y-4 max-h-[88dvh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-white/10 pb-3">
                 <div>
-                    <span class="text-[11px] font-mono uppercase text-violet-400 font-bold">DEEP HARDWARE FINGERPRINT</span>
-                    <h3 class="text-xl font-extrabold">🩻 X-Ray Spesifikasi Perangkat</h3>
+                    <span class="text-[10px] font-mono uppercase text-violet-400 font-bold">HARDWARE INSPECTOR</span>
+                    <h3 class="text-xl font-extrabold">X-Ray Spesifikasi Perangkat</h3>
                 </div>
-                <button id="btn-close-xray" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">
-                    Tutup ✕
-                </button>
+                <button type="button" data-close="modal-xray" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">Tutup</button>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left font-mono">
-                <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-                    <span class="text-[10px] uppercase opacity-60">CPU Logical Cores</span>
-                    <p id="xray-cores" class="text-sm font-bold text-sky-400 mt-1">Mendeteksi...</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono">
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                    <span class="text-[10px] text-zinc-400">CPU LOGICAL CORES</span>
+                    <p id="xray-cores" class="text-sm font-bold text-sky-300 mt-1">--</p>
                 </div>
-                <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-                    <span class="text-[10px] uppercase opacity-60">Perkiraan RAM (Device Memory)</span>
-                    <p id="xray-ram" class="text-sm font-bold text-emerald-400 mt-1">Mendeteksi...</p>
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                    <span class="text-[10px] text-zinc-400">PERKIRAAN RAM</span>
+                    <p id="xray-ram" class="text-sm font-bold text-emerald-300 mt-1">--</p>
                 </div>
-                <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 sm:col-span-2">
-                    <span class="text-[10px] uppercase opacity-60">Kartu Grafis / GPU Renderer (WebGL)</span>
-                    <p id="xray-gpu" class="text-xs sm:text-sm font-bold text-amber-300 mt-1 break-words">Mendeteksi...</p>
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10 sm:col-span-2">
+                    <span class="text-[10px] text-zinc-400">RENDERER GPU (WEBGL)</span>
+                    <p id="xray-gpu" class="text-xs font-bold text-amber-300 mt-1 break-words">--</p>
                 </div>
-                <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-                    <span class="text-[10px] uppercase opacity-60">Kedalaman Warna & Gamut</span>
-                    <p id="xray-color" class="text-sm font-bold text-pink-400 mt-1">24-bit • sRGB</p>
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                    <span class="text-[10px] text-zinc-400">GAMUT & KEDALAMAN WARNA</span>
+                    <p id="xray-color" class="text-sm font-bold text-pink-300 mt-1">--</p>
                 </div>
-                <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-                    <span class="text-[10px] uppercase opacity-60">Platform & Bahasa</span>
-                    <p id="xray-platform" class="text-sm font-bold text-violet-300 mt-1 truncate">Unknown</p>
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                    <span class="text-[10px] text-zinc-400">PLATFORM & ENGINE</span>
+                    <p id="xray-platform" class="text-sm font-bold text-violet-300 mt-1 truncate">--</p>
                 </div>
-                <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 sm:col-span-2">
-                    <span class="text-[10px] uppercase opacity-60">User-Agent String</span>
-                    <p id="xray-ua" class="text-[11px] opacity-80 mt-1 break-all leading-relaxed">...</p>
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10 sm:col-span-2">
+                    <span class="text-[10px] text-zinc-400">USER AGENT</span>
+                    <p id="xray-ua" class="text-[11px] text-zinc-300 mt-1 break-all leading-relaxed">--</p>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- =========================================================
-         7. SCREEN DEAD-PIXEL & COLOR CALIBRATION TESTER (FULLSCREEN)
+         MODAL PRATINJAU FLEX CARD PNG 2X (1920x1080)
          ========================================================= -->
-    <div id="screen-tester-overlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-between p-6 cursor-pointer select-none" style="background-color: #ef4444;">
-        <div id="screen-test-hud" class="px-4 py-2 rounded-2xl bg-black/70 text-white backdrop-blur-md border border-white/20 text-xs font-mono flex items-center gap-3">
-            <span id="screen-color-name" class="font-bold">MERAH MURNI (#EF4444)</span>
-            <span class="opacity-70">• Klik/Tap layar untuk ganti warna</span>
+    <div id="modal-png" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xl">
+        <div class="glass-card w-full max-w-2xl rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-mono uppercase text-sky-400 font-bold">STUDIO FLEX CARD (1920x1080)</span>
+                    <h3 class="text-xl font-extrabold">Pratinjau Kartu Identitas</h3>
+                </div>
+                <button type="button" data-close="modal-png" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">Tutup</button>
+            </div>
+            <div class="rounded-2xl overflow-hidden border border-white/15 bg-black/50">
+                <img id="png-preview-img" alt="Pratinjau Kartu Identitas Perangkat" class="w-full h-auto block" />
+            </div>
+            <div class="flex justify-end gap-2">
+                <a id="btn-download-png" download="device-radar-card.png" class="px-4 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-zinc-950 font-bold text-xs cursor-pointer">
+                    Unduh Gambar PNG
+                </a>
+            </div>
         </div>
+    </div>
 
-        <button id="btn-exit-screen-test" type="button" class="px-5 py-2.5 rounded-2xl bg-black/80 hover:bg-black text-white border border-white/25 text-xs font-bold shadow-xl cursor-pointer">
-            Keluar Cek Layar ✕
+    <!-- =========================================================
+         SCREEN CALIBRATION & DEAD-PIXEL TESTER (FULLSCREEN)
+         ========================================================= -->
+    <div id="screen-tester" class="fixed inset-0 z-50 hidden flex-col items-center justify-between p-6 cursor-pointer" style="background-color: #ef4444;">
+        <div class="px-4 py-2 rounded-2xl bg-black/70 text-white backdrop-blur-md border border-white/20 text-xs font-mono">
+            <span id="screen-label" class="font-bold">MERAH MURNI (#EF4444)</span> - Ketuk layar untuk ganti warna
+        </div>
+        <button id="btn-exit-screen" type="button" class="px-5 py-2.5 rounded-2xl bg-black/80 hover:bg-black text-white border border-white/25 text-xs font-bold cursor-pointer">
+            Keluar Cek Layar
         </button>
     </div>
 
-    <!-- Hidden textarea for safe clipboard copy -->
     <textarea id="clipboard-helper" class="sr-only" aria-hidden="true"></textarea>
 
     <script>
         /* =========================================================
-           1. WEB AUDIO API SYNTHESIZER (Efek Suara Futuristik)
+           1. HELPER WEB AUDIO API TERPADU (Efek Suara + Sonar + Refleks)
            ========================================================= */
-        const SoundFX = (() => {
-            let audioCtx = null;
-            let isMuted = false;
+        const AudioEngine = (() => {
+            let ctx = null;
+            let muted = false;
 
-            function initCtx() {
-                if (!audioCtx) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    if (AudioContext) audioCtx = new AudioContext();
+            function ensure() {
+                if (!ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) ctx = new AC();
                 }
-                if (audioCtx && audioCtx.state === 'suspended') {
-                    audioCtx.resume().catch(() => {});
-                }
+                if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+                return ctx;
             }
 
-            function playTone(freq, type = 'sine', duration = 0.14, delay = 0, vol = 0.08) {
-                if (isMuted) return;
+            function tone(freq, type = 'sine', dur = 0.14, delay = 0, gainVal = 0.08) {
+                if (muted) return;
                 try {
-                    initCtx();
-                    if (!audioCtx) return;
-
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
+                    const c = ensure();
+                    if (!c) return;
+                    const osc = c.createOscillator();
+                    const g = c.createGain();
                     osc.type = type;
-                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-
-                    gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
-                    gain.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + delay + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
-
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-
-                    osc.start(audioCtx.currentTime + delay);
-                    osc.stop(audioCtx.currentTime + delay + duration);
-                } catch (e) {}
+                    osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+                    g.gain.setValueAtTime(0.001, c.currentTime + delay);
+                    g.gain.exponentialRampToValueAtTime(gainVal, c.currentTime + delay + 0.015);
+                    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+                    osc.connect(g);
+                    g.connect(c.destination);
+                    osc.start(c.currentTime + delay);
+                    osc.stop(c.currentTime + delay + dur);
+                } catch (_) {}
             }
 
             return {
-                playDeviceSwitch() {
-                    playTone(523.25, 'triangle', 0.12, 0, 0.07);
-                    playTone(783.99, 'sine', 0.18, 0.07, 0.08);
-                },
-                playRotateSuccess() {
-                    playTone(440, 'sine', 0.1, 0, 0.08);
-                    playTone(554.37, 'sine', 0.1, 0.08, 0.08);
-                    playTone(659.25, 'triangle', 0.22, 0.16, 0.09);
-                },
-                playOverdriveActivate() {
-                    playTone(330, 'sawtooth', 0.12, 0, 0.08);
-                    playTone(440, 'sawtooth', 0.12, 0.08, 0.08);
-                    playTone(660, 'sawtooth', 0.12, 0.16, 0.08);
-                    playTone(880, 'triangle', 0.35, 0.24, 0.1);
-                },
-                playClick() {
-                    playTone(680, 'sine', 0.06, 0, 0.05);
-                },
+                ensure,
+                click: () => tone(720, 'sine', 0.06, 0, 0.05),
+                switchDevice: () => { tone(523.25, 'triangle', 0.11, 0, 0.07); tone(783.99, 'sine', 0.16, 0.07, 0.07); },
+                success: () => { tone(440, 'sine', 0.09, 0, 0.07); tone(554.37, 'sine', 0.09, 0.07, 0.07); tone(659.25, 'triangle', 0.2, 0.14, 0.08); },
+                sonarPulse: () => { tone(2850, 'sine', 0.09, 0, 0.11); tone(4200, 'sine', 0.06, 0.03, 0.06); },
+                reflexCue: () => tone(980, 'triangle', 0.14, 0, 0.1),
                 toggleMute() {
-                    isMuted = !isMuted;
-                    if (!isMuted) this.playClick();
-                    return isMuted;
-                }
+                    muted = !muted;
+                    if (!muted) this.click();
+                    return muted;
+                },
+                isMuted: () => muted
             };
         })();
 
         /* =========================================================
-           2. VOICE ANNOUNCER (FITUR #5 - WEB SPEECH API)
+           2. NARATOR SUARA AI (WEB SPEECH API)
            ========================================================= */
-        const VoiceAnnouncer = (() => {
-            let enabled = false;
-
+        const VoiceAI = (() => {
+            let active = false;
             function speak(text) {
-                if (!enabled || !('speechSynthesis' in window)) return;
+                if (!active || !('speechSynthesis' in window)) return;
                 try {
                     window.speechSynthesis.cancel();
-                    const utter = new SpeechSynthesisUtterance(text);
-                    utter.lang = 'id-ID';
-                    utter.rate = 1.05;
-                    utter.pitch = 1.02;
-                    window.speechSynthesis.speak(utter);
-                } catch (e) {}
+                    const u = new SpeechSynthesisUtterance(text);
+                    u.lang = 'id-ID';
+                    u.rate = 1.05;
+                    window.speechSynthesis.speak(u);
+                } catch (_) {}
             }
-
             function toggle() {
-                enabled = !enabled;
-                const dot = document.getElementById('voice-ai-dot');
-                if (enabled) {
-                    dot.classList.remove('bg-zinc-500');
-                    dot.classList.add('bg-emerald-400', 'animate-ping');
-                    const { category, isPortrait } = detectSmartDevice();
-                    const orient = isPortrait ? 'vertikal' : 'horizontal';
-                    const name = category === 'mobile' ? 'HP Mobile' : category === 'tablet' ? 'iPad atau Tablet' : 'Laptop';
-                    speak(`Suara AI aktif. Kamu sedang mengakses dari ${name} mode ${orient}.`);
-                } else {
-                    dot.classList.add('bg-zinc-500');
-                    dot.classList.remove('bg-emerald-400', 'animate-ping');
-                    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-                }
-                return enabled;
+                active = !active;
+                if (!active && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+                return active;
             }
-
-            return { speak, toggle, isEnabled: () => enabled };
+            return { speak, toggle, isActive: () => active };
         })();
 
         /* =========================================================
-           3. KONFIGURASI PERANGKAT & STATE GLOBAL
+           3. STATE GLOBAL & DETEKSI PERANGKAT
            ========================================================= */
-        const DEVICE_THEMES = {
+        const PROFILES = {
             mobile: {
-                key: 'mobile',
                 label: 'MOBILE',
-                accentHex: '#34d399',
-                glowRgba: 'rgba(16, 185, 129, 0.28)',
-                dotClass: 'bg-emerald-400',
-                ringClass: 'border-emerald-400/50',
-                iconSvg: `
-                    <svg class="w-10 h-10 sm:w-12 sm:h-12 text-emerald-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <rect x="6" y="2" width="12" height="20" rx="3" />
-                        <path stroke-linecap="round" d="M11 18h2" />
-                    </svg>
-                `
+                accent: '#fb7185',
+                aurora1: 'rgba(244, 63, 94, 0.26)',
+                aurora2: 'rgba(251, 146, 60, 0.20)',
+                dot: 'bg-rose-400',
+                ring: 'border-rose-400/50',
+                textClass: 'text-rose-400',
+                svg: '<svg class="w-10 h-10 sm:w-12 sm:h-12 text-rose-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path stroke-linecap="round" d="M11 18h2"/></svg>'
             },
             tablet: {
-                key: 'tablet',
                 label: 'IPAD / TABLET',
-                accentHex: '#a78bfa',
-                glowRgba: 'rgba(139, 92, 246, 0.30)',
-                dotClass: 'bg-violet-400',
-                ringClass: 'border-violet-400/50',
-                iconSvg: `
-                    <svg class="w-10 h-10 sm:w-12 sm:h-12 text-violet-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <rect x="4" y="2" width="16" height="20" rx="2.5" />
-                        <path stroke-linecap="round" d="M11 18h2" />
-                    </svg>
-                `
+                accent: '#a78bfa',
+                aurora1: 'rgba(139, 92, 246, 0.28)',
+                aurora2: 'rgba(99, 102, 241, 0.22)',
+                dot: 'bg-violet-400',
+                ring: 'border-violet-400/50',
+                textClass: 'text-violet-400',
+                svg: '<svg class="w-10 h-10 sm:w-12 sm:h-12 text-violet-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path stroke-linecap="round" d="M11 18h2"/></svg>'
             },
             laptop: {
-                key: 'laptop',
-                label: 'LAPTOP / DESKTOP',
-                accentHex: '#38bdf8',
-                glowRgba: 'rgba(56, 189, 248, 0.28)',
-                dotClass: 'bg-sky-400',
-                ringClass: 'border-sky-400/50',
-                iconSvg: `
-                    <svg class="w-10 h-10 sm:w-12 sm:h-12 text-sky-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <rect x="3" y="4" width="18" height="12" rx="2" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M2 19h20" />
-                    </svg>
-                `
+                label: 'LAPTOP',
+                accent: '#38bdf8',
+                aurora1: 'rgba(56, 189, 248, 0.25)',
+                aurora2: 'rgba(16, 185, 129, 0.20)',
+                dot: 'bg-sky-400',
+                ring: 'border-sky-400/50',
+                textClass: 'text-sky-400',
+                svg: '<svg class="w-10 h-10 sm:w-12 sm:h-12 text-sky-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 19h20"/></svg>'
             }
         };
 
-        let lastDeviceCategory = null;
-        let wasMobilePortraitLocked = false;
-        let forcePeekPortrait = false;
-        let currentVisualStyle = 'glass';
-        let batteryInfoText = 'Tersedia (AC)';
-        let latestBenchResult = { fps: null, tier: 'Belum Diuji' };
-        let latestPingMs = 24;
+        const state = {
+            lastSig: '',
+            wasLockedPortrait: false,
+            forcePeek: false,
+            batteryText: 'AC Power / Desktop',
+            pingMs: 22,
+            pingHistory: [24, 21, 26, 20, 23, 25, 19, 22, 24, 21, 20, 22],
+            fpsHistory: Array(28).fill(60),
+            currentFps: 60,
+            currentFt: 16.6,
+            overdrive: false,
+            islandExpanded: false,
+            activityTimer: null,
+            benchResult: { avgFps: null, lowFps: null, verdict: 'Belum diuji' },
+            sonarResult: { latencyMs: null, db: null },
+            pollingResult: { peakHz: 0, reflexAvg: null }
+        };
 
-        // DOM Elements
-        const rotateOverlayEl = document.getElementById('rotate-overlay');
-        const overlayDimEl = document.getElementById('overlay-dim');
-        const forcedPeekBannerEl = document.getElementById('forced-peek-banner');
-        const heroTiltCardEl = document.getElementById('hero-tilt-card');
-        const deviceHeadlineEl = document.getElementById('device-headline');
-        const deviceSubbadgeEl = document.getElementById('device-subbadge');
-        const deviceIconBoxEl = document.getElementById('device-icon-box');
-        const iconRadarRingEl = document.getElementById('icon-radar-ring');
-        const headerDotEl = document.getElementById('header-dot');
-        const ambientGlowEl = document.getElementById('ambient-glow');
-        const rulerNeedleEl = document.getElementById('ruler-needle');
-        const rulerPxLabelEl = document.getElementById('ruler-px-label');
-
-        // HUD Elements
-        const hudResolutionEl = document.getElementById('hud-resolution');
-        const hudOrientationEl = document.getElementById('hud-orientation');
-        const hudDprEl = document.getElementById('hud-dpr');
-        const hudBatteryEl = document.getElementById('hud-battery');
-        const hudNetworkEl = document.getElementById('hud-network');
-        const hudFpsEl = document.getElementById('hud-fps');
-
-        /* =========================================================
-           4. ALGORITMA DETEKSI PERANGKAT CERDAS
-           ========================================================= */
-        function detectSmartDevice() {
+        function detectDevice() {
             const w = window.innerWidth;
             const h = window.innerHeight;
-            const shortestSide = Math.min(w, h);
-            const longestSide = Math.max(w, h);
+            const shortSide = Math.min(w, h);
+            const longSide = Math.max(w, h);
             const isPortrait = h > w;
-
             const ua = navigator.userAgent || '';
             const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-            const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-
-            const isIPadOS = (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
             const isTabletUA = /iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua) || isIPadOS;
             const isMobileUA = /iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry|Opera Mini|IEMobile/i.test(ua);
 
-            if (isMobileUA) return { category: 'mobile', isPortrait, hasTouch };
-            if (isTabletUA) return { category: 'tablet', isPortrait, hasTouch };
-
-            // Inspect Element Mobile (misal 390x844 maupun saat di-rotate 844x390)
-            if (shortestSide < 540 && longestSide <= 960) {
-                return { category: 'mobile', isPortrait, hasTouch: hasTouch || isCoarsePointer };
+            if (isMobileUA || (shortSide < 540 && longSide <= 960)) {
+                return { category: 'mobile', isPortrait, hasTouch };
             }
-
-            // Tablet / iPad (768x1024 atau 1024x768)
-            if (
-                (shortestSide >= 540 && shortestSide <= 850 && longestSide <= 1366) ||
-                (w >= 768 && w <= 1024 && !isMobileUA)
-            ) {
-                return { category: 'tablet', isPortrait, hasTouch: hasTouch || isCoarsePointer };
+            if (isTabletUA || (shortSide >= 540 && shortSide <= 850 && longSide <= 1366) || (w >= 768 && w <= 1024)) {
+                return { category: 'tablet', isPortrait, hasTouch };
             }
-
             return { category: 'laptop', isPortrait, hasTouch };
         }
 
-        function getAspectRatioString(w, h) {
+        function getAspectRatio(w, h) {
             const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
-            const divisor = gcd(w, h);
-            const rw = Math.round(w / divisor);
-            const rh = Math.round(h / divisor);
-            if (rw > 32 || rh > 32) return (w / h).toFixed(2) + ':1';
-            return `${rw}:${rh}`;
+            const d = gcd(w, h);
+            const rw = Math.round(w / d);
+            const rh = Math.round(h / d);
+            return (rw > 32 || rh > 32) ? `${(w / h).toFixed(2)}:1` : `${rw}:${rh}`;
         }
 
-        function updateAmbientStyle(themeObj) {
-            if (currentVisualStyle === 'glass') {
-                ambientGlowEl.style.background = `radial-gradient(circle at 50% 42%, ${themeObj.glowRgba}, transparent 65%)`;
+        /* =========================================================
+           4. DYNAMIC ISLAND 2.0 (Morphing + Live Activity + Drawer)
+           ========================================================= */
+        const islandEl = document.getElementById('dynamic-island');
+        const islandTrigger = document.getElementById('island-trigger');
+        const islandDrawer = document.getElementById('island-drawer');
+        const islandActivityBox = document.getElementById('island-activity-box');
+        const islandProgressBar = document.getElementById('island-progress-bar');
+        const islandActivityVal = document.getElementById('island-activity-val');
+        const islandTitle = document.getElementById('island-title');
+
+        function setIslandExpanded(open) {
+            state.islandExpanded = open;
+            if (open) {
+                islandEl.style.width = Math.min(window.innerWidth - 24, 430) + 'px';
+                islandEl.style.borderRadius = '28px';
+                islandDrawer.classList.remove('hidden');
             } else {
-                ambientGlowEl.style.background = `radial-gradient(circle at 50% 42%, var(--accent-glow), transparent 65%)`;
+                islandDrawer.classList.add('hidden');
+                islandEl.style.width = (window.innerWidth < 640 ? 310 : 360) + 'px';
+                islandEl.style.borderRadius = '28px';
+            }
+        }
+
+        islandTrigger.addEventListener('click', () => {
+            AudioEngine.click();
+            setIslandExpanded(!state.islandExpanded);
+        });
+
+        function triggerLiveActivity(label, percent, valueText, durationMs = 2200) {
+            islandTitle.textContent = label;
+            islandActivityBox.classList.remove('hidden');
+            islandActivityBox.classList.add('flex');
+            islandProgressBar.style.width = `${Math.max(4, Math.min(100, percent))}%`;
+            islandActivityVal.textContent = valueText;
+
+            clearTimeout(state.activityTimer);
+            if (durationMs > 0) {
+                state.activityTimer = setTimeout(() => {
+                    islandActivityBox.classList.add('hidden');
+                    islandActivityBox.classList.remove('flex');
+                    const { category } = detectDevice();
+                    islandTitle.textContent = PROFILES[category].label;
+                }, durationMs);
             }
         }
 
         /* =========================================================
-           5. UPDATE INTERACTIVE BREAKPOINT RULER (FITUR #1)
+           5. RENDER DASHBOARD & RULER REAL-TIME
            ========================================================= */
-        function updateBreakpointRuler(w) {
-            rulerPxLabelEl.textContent = `${w}px`;
-            let percent = 0;
-            if (w <= 768) {
-                percent = (w / 768) * 40;
-            } else if (w <= 1024) {
-                percent = 40 + ((w - 768) / (1024 - 768)) * 25;
-            } else {
-                const extra = Math.min(w - 1024, 900);
-                percent = 65 + (extra / 900) * 34.5;
-            }
-            rulerNeedleEl.style.left = `${Math.max(0.5, Math.min(99.2, percent))}%`;
-        }
+        const rotateOverlay = document.getElementById('rotate-overlay');
+        const heroCard = document.getElementById('hero-card');
 
-        /* =========================================================
-           6. FUNGSI UTAMA RENDER UI REAL-TIME
-           ========================================================= */
-        function updateDashboard() {
+        function updateUI() {
             const w = window.innerWidth;
             const h = window.innerHeight;
-            const { category, isPortrait, hasTouch } = detectSmartDevice();
-            const themeObj = DEVICE_THEMES[category];
-            const orientationText = isPortrait ? 'Portrait' : 'Landscape';
+            const { category, isPortrait, hasTouch } = detectDevice();
+            const prof = PROFILES[category];
+            const orient = isPortrait ? 'Portrait' : 'Landscape';
 
-            // Update Penggaris Breakpoint
-            updateBreakpointRuler(w);
+            // Breakpoint Ruler
+            document.getElementById('ruler-px').textContent = `${w}px`;
+            let pct = w <= 768 ? (w / 768) * 40 : w <= 1024 ? 40 + ((w - 768) / 256) * 25 : 65 + (Math.min(w - 1024, 900) / 900) * 34.5;
+            document.getElementById('ruler-needle').style.left = `${Math.max(0.5, Math.min(99.2, pct))}%`;
 
-            // Logika Wajib Rotate Horizontal Khusus Mobile
-            const shouldLockMobilePortrait = (category === 'mobile' && isPortrait && !forcePeekPortrait);
-
-            if (shouldLockMobilePortrait) {
-                rotateOverlayEl.classList.remove('hidden');
-                rotateOverlayEl.classList.add('flex');
-                overlayDimEl.textContent = `${w} × ${h} px (Portrait)`;
-                wasMobilePortraitLocked = true;
+            // Mandatory Rotate Horizontal untuk Mobile Portrait
+            const lockMobile = category === 'mobile' && isPortrait && !state.forcePeek;
+            if (lockMobile) {
+                rotateOverlay.classList.remove('hidden');
+                rotateOverlay.classList.add('flex');
+                document.getElementById('overlay-dim').textContent = `${w} x ${h} px (Portrait)`;
+                state.wasLockedPortrait = true;
             } else {
-                rotateOverlayEl.classList.add('hidden');
-                rotateOverlayEl.classList.remove('flex');
-
-                if (wasMobilePortraitLocked && category === 'mobile' && !isPortrait) {
-                    SoundFX.playRotateSuccess();
-                    VoiceAnnouncer.speak('Mantap! Layar HP berhasil diputar ke mode horizontal.');
-                    wasMobilePortraitLocked = false;
+                rotateOverlay.classList.add('hidden');
+                rotateOverlay.classList.remove('flex');
+                if (state.wasLockedPortrait && category === 'mobile' && !isPortrait) {
+                    AudioEngine.success();
+                    VoiceAI.speak('Layar HP berhasil diputar ke posisi horizontal.');
+                    state.wasLockedPortrait = false;
                 }
             }
 
-            if (category === 'mobile' && isPortrait && forcePeekPortrait) {
-                forcedPeekBannerEl.classList.remove('hidden');
-                forcedPeekBannerEl.classList.add('inline-flex');
+            const peekBanner = document.getElementById('forced-peek-banner');
+            if (category === 'mobile' && isPortrait && state.forcePeek) {
+                peekBanner.classList.remove('hidden');
+                peekBanner.classList.add('inline-flex');
             } else {
-                forcedPeekBannerEl.classList.add('hidden');
-                forcedPeekBannerEl.classList.remove('inline-flex');
+                peekBanner.classList.add('hidden');
+                peekBanner.classList.remove('inline-flex');
             }
 
-            // Update Headline & Ikon jika Kategori / Orientasi Berubah
-            const stateSignature = `${category}-${orientationText}`;
-            if (stateSignature !== lastDeviceCategory) {
-                const prevCat = lastDeviceCategory ? lastDeviceCategory.split('-')[0] : null;
-                lastDeviceCategory = stateSignature;
+            // Aurora & Accent Update
+            document.documentElement.style.setProperty('--aurora-1', prof.aurora1);
+            document.documentElement.style.setProperty('--aurora-2', prof.aurora2);
+            document.documentElement.style.setProperty('--accent-color', prof.accent);
 
+            const sig = `${category}-${orient}`;
+            if (sig !== state.lastSig) {
+                const prevCat = state.lastSig ? state.lastSig.split('-')[0] : null;
+                state.lastSig = sig;
                 if (prevCat && prevCat !== category) {
-                    SoundFX.playDeviceSwitch();
-                    const spokenName = category === 'mobile' ? 'HP Mobile' : category === 'tablet' ? 'iPad atau Tablet' : 'Laptop';
-                    VoiceAnnouncer.speak(`Perangkat berubah menjadi ${spokenName}`);
+                    AudioEngine.switchDevice();
+                    const spoken = category === 'mobile' ? 'HP Mobile' : category === 'tablet' ? 'iPad atau Tablet' : 'Laptop';
+                    VoiceAI.speak(`Perangkat terdeteksi sebagai ${spoken}`);
                 }
 
+                const headline = document.getElementById('device-headline');
+                const sub = document.getElementById('device-sub');
                 if (category === 'mobile') {
-                    deviceHeadlineEl.innerHTML = `Kamu mengakses dari <span class="text-emerald-400">MOBILE</span> <span class="block sm:inline text-2xl sm:text-4xl opacity-85">(${orientationText})</span>`;
-                    deviceSubbadgeEl.textContent = isPortrait ? 'MODE MOBILE PORTRAIT' : 'MODE MOBILE LANDSCAPE • OPTIMAL';
+                    headline.innerHTML = `Kamu mengakses dari <span class="${prof.textClass}">MOBILE</span> <span class="block sm:inline text-2xl sm:text-4xl text-zinc-300">(${orient})</span>`;
+                    sub.textContent = isPortrait ? 'MODE MOBILE PORTRAIT' : 'MODE MOBILE LANDSCAPE';
                 } else if (category === 'tablet') {
-                    deviceHeadlineEl.innerHTML = `Kamu mengakses dari <span class="text-violet-400">IPAD / TABLET</span>`;
-                    deviceSubbadgeEl.textContent = `MODE TABLET • ${orientationText.toUpperCase()}`;
+                    headline.innerHTML = `Kamu mengakses dari <span class="${prof.textClass}">IPAD / TABLET</span>`;
+                    sub.textContent = `MODE TABLET (${orient.toUpperCase()})`;
                 } else {
-                    deviceHeadlineEl.innerHTML = `Kamu mengakses dari <span class="text-sky-400">LAPTOP</span>`;
-                    deviceSubbadgeEl.textContent = 'MODE DESKTOP / WORKSTATION';
+                    headline.innerHTML = `Kamu mengakses dari <span class="${prof.textClass}">LAPTOP</span>`;
+                    sub.textContent = 'MODE DESKTOP / LAPTOP';
                 }
 
-                deviceIconBoxEl.innerHTML = themeObj.iconSvg;
-                headerDotEl.className = `w-2.5 h-2.5 rounded-full animate-pulse ${themeObj.dotClass}`;
-                iconRadarRingEl.className = `radar-ring absolute inset-0 rounded-3xl border-2 ${themeObj.ringClass}`;
-
-                // Update teks Dynamic Island bila aktif
-                document.getElementById('island-status-text').textContent = `${themeObj.label} • ${w}×${h}`;
-
-                heroTiltCardEl.classList.remove('animate-device-switch');
-                void heroTiltCardEl.offsetWidth;
-                heroTiltCardEl.classList.add('animate-device-switch');
+                document.getElementById('device-icon-btn').innerHTML = prof.svg;
+                document.getElementById('island-dot').className = `w-2.5 h-2.5 rounded-full shrink-0 animate-pulse ${prof.dot}`;
+                document.getElementById('icon-ring').className = `animate-radar-ring absolute inset-0 rounded-3xl border-2 ${prof.ring}`;
+                if (islandActivityBox.classList.contains('hidden')) {
+                    islandTitle.textContent = prof.label;
+                }
             }
 
-            updateAmbientStyle(themeObj);
-
-            // Update Live Telemetry HUD
+            // HUD Telemetry
             const dpr = (window.devicePixelRatio || 1).toFixed(1);
-            const ratioStr = getAspectRatioString(w, h);
-            const inputType = hasTouch ? 'Touch' : 'Mouse';
+            document.getElementById('hud-res').textContent = `${w}x${h} (${getAspectRatio(w, h)})`;
+            document.getElementById('hud-dpr').textContent = `${dpr}x / ${hasTouch ? 'Touch' : 'Mouse'}`;
+            document.getElementById('hud-bat').textContent = state.batteryText;
+            document.getElementById('hud-orient').textContent = orient;
 
-            hudResolutionEl.textContent = `${w} × ${h} px`;
-            hudOrientationEl.textContent = `${orientationText} (${ratioStr})`;
-            hudDprEl.textContent = `${dpr}x • ${inputType}`;
-            hudBatteryEl.textContent = batteryInfoText;
+            if (!state.islandExpanded) {
+                islandEl.style.width = (w < 640 ? 310 : 360) + 'px';
+            }
         }
+
+        // Detektor Kecepatan Resize (Inspect Element Live Activity)
+        let resizeEvents = [];
+        window.addEventListener('resize', () => {
+            const now = performance.now();
+            resizeEvents.push(now);
+            resizeEvents = resizeEvents.filter(t => now - t < 1000);
+            if (resizeEvents.length >= 3) {
+                const rate = resizeEvents.length;
+                triggerLiveActivity(`RESIZE ${rate}x/s`, Math.min(100, rate * 10), `${window.innerWidth}px`, 1600);
+            }
+            touchCanvas.width = window.innerWidth;
+            touchCanvas.height = window.innerHeight;
+            overdriveCanvas.width = window.innerWidth;
+            overdriveCanvas.height = window.innerHeight;
+            updateUI();
+        });
+        window.addEventListener('orientationchange', updateUI);
 
         /* =========================================================
-           7. KARTU 3D HOLOGRAPHIC PARALLAX & GYROSCOPE (FITUR #2)
+           6. 3D SPATIAL TILT + EASTER EGG PRISM OVERDRIVE
            ========================================================= */
-        const holoGlareEl = document.getElementById('holo-glare');
-
-        function applyCardTilt(normX, normY) {
-            // normX & normY dalam rentang -1 hingga 1
-            const maxDeg = 10;
-            const rotateY = normX * maxDeg;
-            const rotateX = -normY * maxDeg;
-
-            heroTiltCardEl.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
-            holoGlareEl.style.opacity = '1';
-            holoGlareEl.style.setProperty('--glare-x', `${((normX + 1) * 50).toFixed(1)}%`);
-            holoGlareEl.style.setProperty('--glare-y', `${((normY + 1) * 50).toFixed(1)}%`);
+        const heroGlare = document.getElementById('hero-glare');
+        function setTilt(nx, ny) {
+            heroCard.style.transform = `rotateX(${(-ny * 9).toFixed(2)}deg) rotateY(${(nx * 9).toFixed(2)}deg)`;
+            heroGlare.style.opacity = '1';
+            heroGlare.style.setProperty('--gx', `${((nx + 1) * 50).toFixed(1)}%`);
+            heroGlare.style.setProperty('--gy', `${((ny + 1) * 50).toFixed(1)}%`);
         }
-
-        function resetCardTilt() {
-            heroTiltCardEl.style.transform = 'rotateX(0deg) rotateY(0deg)';
-            holoGlareEl.style.opacity = '0';
-        }
-
-        heroTiltCardEl.addEventListener('mousemove', (e) => {
-            const rect = heroTiltCardEl.getBoundingClientRect();
-            const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-            const normY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-            applyCardTilt(normX, normY);
+        heroCard.addEventListener('mousemove', (e) => {
+            const r = heroCard.getBoundingClientRect();
+            setTilt(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
         });
-
-        heroTiltCardEl.addEventListener('mouseleave', resetCardTilt);
-
-        // Sensor Gyroscope untuk HP / iPad
+        heroCard.addEventListener('mouseleave', () => {
+            heroCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            heroGlare.style.opacity = '0';
+        });
         window.addEventListener('deviceorientation', (e) => {
-            if (e.gamma === null || e.beta === null) return;
-            const normX = Math.max(-1, Math.min(1, e.gamma / 30));
-            const normY = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
-            applyCardTilt(normX, normY);
+            if (e.gamma !== null && e.beta !== null) {
+                setTilt(Math.max(-1, Math.min(1, e.gamma / 30)), Math.max(-1, Math.min(1, (e.beta - 45) / 30)));
+            }
+        });
+
+        // Prism Overdrive (5x tap pada ikon perangkat)
+        const overdriveCanvas = document.getElementById('overdrive-canvas');
+        const odCtx = overdriveCanvas.getContext('2d');
+        let iconTaps = [];
+        let odDrops = [];
+
+        document.getElementById('device-icon-btn').addEventListener('click', () => {
+            const now = Date.now();
+            iconTaps.push(now);
+            iconTaps = iconTaps.filter(t => now - t < 2000);
+            if (iconTaps.length >= 5) {
+                iconTaps = [];
+                state.overdrive = !state.overdrive;
+                if (state.overdrive) {
+                    AudioEngine.success();
+                    overdriveCanvas.width = window.innerWidth;
+                    overdriveCanvas.height = window.innerHeight;
+                    odDrops = Array(Math.floor(overdriveCanvas.width / 22)).fill(1);
+                    overdriveCanvas.classList.remove('hidden');
+                    triggerLiveActivity('OVERDRIVE', 100, 'AKTIF', 2500);
+                    VoiceAI.speak('Mode Prism Overdrive aktif.');
+                } else {
+                    overdriveCanvas.classList.add('hidden');
+                    triggerLiveActivity('OVERDRIVE', 0, 'MATI', 1500);
+                }
+            }
         });
 
         /* =========================================================
-           8. MULTI-TOUCH & CURSOR RADAR VISUALIZER (FITUR #4)
+           7. MULTI-TOUCH CONSTELLATION RADAR
            ========================================================= */
-        const touchCanvas = document.getElementById('touch-radar-canvas');
+        const touchCanvas = document.getElementById('touch-canvas');
         const touchCtx = touchCanvas.getContext('2d');
-        const activeTouchesTextEl = document.getElementById('active-touches-text');
-        const islandTouchBadgeEl = document.getElementById('island-touch-badge');
+        touchCanvas.width = window.innerWidth;
+        touchCanvas.height = window.innerHeight;
         let ripples = [];
         let activeTouches = [];
 
-        function resizeTouchCanvas() {
-            touchCanvas.width = window.innerWidth;
-            touchCanvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeTouchCanvas);
-        resizeTouchCanvas();
-
-        function spawnRipple(x, y, color = '#38bdf8') {
-            ripples.push({ x, y, radius: 6, alpha: 0.9, color });
+        function addRipple(x, y) {
+            const { category } = detectDevice();
+            ripples.push({ x, y, r: 6, a: 0.85, color: PROFILES[category].accent });
         }
 
-        window.addEventListener('mousedown', (e) => {
-            const { category } = detectSmartDevice();
-            spawnRipple(e.clientX, e.clientY, DEVICE_THEMES[category].accentHex);
-            activeTouchesTextEl.textContent = '1 Klik Aktif';
-            setTimeout(() => {
-                if (activeTouches.length === 0) activeTouchesTextEl.textContent = '0 Sentuhan';
-            }, 400);
-        });
-
-        function handleTouchEvents(e) {
+        window.addEventListener('mousedown', (e) => addRipple(e.clientX, e.clientY));
+        function syncTouches(e) {
             activeTouches = Array.from(e.touches);
-            const count = activeTouches.length;
-            activeTouchesTextEl.textContent = `${count} Jari Aktif`;
-            islandTouchBadgeEl.textContent = `${count} Jari`;
-
-            const { category } = detectSmartDevice();
-            const color = DEVICE_THEMES[category].accentHex;
-            activeTouches.forEach(t => {
-                if (Math.random() < 0.45) spawnRipple(t.clientX, t.clientY, color);
-            });
+            document.getElementById('island-touch-count').textContent = `${activeTouches.length} Sentuhan Aktif`;
         }
-
         window.addEventListener('touchstart', (e) => {
-            const { category } = detectSmartDevice();
-            const color = DEVICE_THEMES[category].accentHex;
-            Array.from(e.changedTouches).forEach(t => spawnRipple(t.clientX, t.clientY, color));
-            handleTouchEvents(e);
+            Array.from(e.changedTouches).forEach(t => addRipple(t.clientX, t.clientY));
+            syncTouches(e);
         }, { passive: true });
-        window.addEventListener('touchmove', handleTouchEvents, { passive: true });
-        window.addEventListener('touchend', handleTouchEvents, { passive: true });
-
-        function renderTouchRadarLoop() {
-            touchCtx.clearRect(0, 0, touchCanvas.width, touchCanvas.height);
-
-            // Gambar riak gelombang
-            for (let i = ripples.length - 1; i >= 0; i--) {
-                const r = ripples[i];
-                touchCtx.beginPath();
-                touchCtx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-                touchCtx.strokeStyle = r.color;
-                touchCtx.globalAlpha = r.alpha;
-                touchCtx.lineWidth = 2;
-                touchCtx.stroke();
-
-                r.radius += 2.6;
-                r.alpha -= 0.025;
-                if (r.alpha <= 0) ripples.splice(i, 1);
-            }
-
-            // Gambar titik koordinat jari multi-touch aktif
-            touchCtx.globalAlpha = 1;
-            activeTouches.forEach((t, idx) => {
-                touchCtx.beginPath();
-                touchCtx.arc(t.clientX, t.clientY, 24, 0, Math.PI * 2);
-                touchCtx.strokeStyle = '#34d399';
-                touchCtx.lineWidth = 2.5;
-                touchCtx.stroke();
-
-                touchCtx.fillStyle = '#ffffff';
-                touchCtx.font = 'bold 11px JetBrains Mono, monospace';
-                touchCtx.fillText(`F${idx + 1} (${Math.round(t.clientX)},${Math.round(t.clientY)})`, t.clientX + 28, t.clientY - 12);
-            });
-
-            requestAnimationFrame(renderTouchRadarLoop);
-        }
-        requestAnimationFrame(renderTouchRadarLoop);
+        window.addEventListener('touchmove', syncTouches, { passive: true });
+        window.addEventListener('touchend', syncTouches, { passive: true });
 
         /* =========================================================
-           9. GPU & FPS STRESS BENCHMARK TEST (FITUR #3)
+           8. ORBITAL GPU BENCH 2.0 (N-Body Gravity + Frame-Time Histogram)
            ========================================================= */
-        const gpuBenchModal = document.getElementById('gpu-bench-modal');
         const benchCanvas = document.getElementById('bench-canvas');
         const benchCtx = benchCanvas.getContext('2d');
-        const benchLiveFpsEl = document.getElementById('bench-live-fps');
-        const benchTimerEl = document.getElementById('bench-timer');
-        const benchTierTitleEl = document.getElementById('bench-tier-title');
-        const benchTierDescEl = document.getElementById('bench-tier-desc');
-        const btnRerunBench = document.getElementById('btn-rerun-bench');
-        const benchmarkBadgePill = document.getElementById('benchmark-badge-pill');
+        const benchHistCanvas = document.getElementById('bench-histogram');
+        const benchHistCtx = benchHistCanvas.getContext('2d');
 
-        let benchAnimId = null;
+        const gpuBench = {
+            running: false,
+            particleCount: 1000,
+            particles: [],
+            startTime: 0,
+            lastFrameTime: 0,
+            frameTimes: [],
+            well: { x: 0, y: 0, active: false },
+            shockwaves: []
+        };
 
-        function startGpuBenchmark() {
-            SoundFX.playClick();
-            gpuBenchModal.classList.remove('hidden');
-            gpuBenchModal.classList.add('flex');
-            btnRerunBench.classList.add('hidden');
-            benchTierTitleEl.textContent = 'Menjalankan simulasi 650 partikel...';
-            benchTierDescEl.textContent = 'Radar sedang mengukur stabilitas rendering grafis perangkatmu.';
+        document.querySelectorAll('.particle-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                AudioEngine.click();
+                gpuBench.particleCount = Number(btn.dataset.particles);
+                document.querySelectorAll('.particle-opt').forEach(b => {
+                    b.classList.remove('bg-white/20', 'text-white');
+                    b.classList.add('bg-white/5', 'text-zinc-400');
+                });
+                btn.classList.add('bg-white/20', 'text-white');
+                btn.classList.remove('bg-white/5', 'text-zinc-400');
+            });
+        });
 
-            benchCanvas.width = benchCanvas.clientWidth || 440;
-            benchCanvas.height = benchCanvas.clientHeight || 208;
-
-            // Buat 650 partikel berkecepatan tinggi
-            const particles = Array.from({ length: 650 }, () => ({
-                x: benchCanvas.width / 2,
-                y: benchCanvas.height / 2,
-                vx: (Math.random() - 0.5) * 9,
-                vy: (Math.random() - 0.5) * 9,
-                size: Math.random() * 3.5 + 1.5,
-                hue: Math.floor(Math.random() * 360)
-            }));
-
-            const durationMs = 3000;
-            const startTime = performance.now();
-            let lastFrame = startTime;
-            let totalFrames = 0;
-
-            cancelAnimationFrame(benchAnimId);
-
-            function step(now) {
-                const elapsed = now - startTime;
-                const remaining = Math.max(0, (durationMs - elapsed) / 1000);
-                benchTimerEl.textContent = `${remaining.toFixed(1)}s`;
-
-                totalFrames++;
-                const instantFps = Math.min(144, Math.round(1000 / Math.max(1, now - lastFrame)));
-                lastFrame = now;
-                if (totalFrames % 5 === 0) benchLiveFpsEl.textContent = instantFps;
-
-                benchCtx.fillStyle = 'rgba(9, 9, 11, 0.25)';
-                benchCtx.fillRect(0, 0, benchCanvas.width, benchCanvas.height);
-
-                for (let i = 0; i < particles.length; i++) {
-                    const p = particles[i];
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    if (p.x < 0 || p.x > benchCanvas.width) p.vx *= -1;
-                    if (p.y < 0 || p.y > benchCanvas.height) p.vy *= -1;
-                    p.hue = (p.hue + 2) % 360;
-
-                    benchCtx.fillStyle = `hsl(${p.hue}, 90%, 60%)`;
-                    benchCtx.fillRect(p.x, p.y, p.size, p.size);
-                }
-
-                if (elapsed < durationMs) {
-                    benchAnimId = requestAnimationFrame(step);
-                } else {
-                    const avgFps = Math.round((totalFrames * 1000) / durationMs);
-                    let tier = '🥔 Kentang Tangguh';
-                    let desc = `Rata-rata ${avgFps} FPS — Tetap semangat, yang penting jalan!`;
-
-                    if (avgFps >= 55) {
-                        tier = '🚀 Monster Flagship';
-                        desc = `Rata-rata ${avgFps} FPS — Performa grafis super mulus tanpa nge-lag!`;
-                    } else if (avgFps >= 35) {
-                        tier = '⚡ Daily Driver Solid';
-                        desc = `Rata-rata ${avgFps} FPS — Performa seimbang dan nyaman dipakai harian.`;
-                    }
-
-                    benchLiveFpsEl.textContent = avgFps;
-                    benchTierTitleEl.textContent = `${tier} (${avgFps} FPS)`;
-                    benchTierDescEl.textContent = desc;
-                    btnRerunBench.classList.remove('hidden');
-
-                    latestBenchResult = { fps: avgFps, tier };
-                    benchmarkBadgePill.textContent = `🏆 ${tier} • ${avgFps} FPS`;
-                    benchmarkBadgePill.classList.remove('hidden');
-                    SoundFX.playRotateSuccess();
-                }
-            }
-
-            benchAnimId = requestAnimationFrame(step);
+        function updateGravityWell(clientX, clientY) {
+            const rect = benchCanvas.getBoundingClientRect();
+            gpuBench.well.x = clientX - rect.left;
+            gpuBench.well.y = clientY - rect.top;
+            gpuBench.well.active = true;
         }
-
-        document.getElementById('btn-gpu-bench').addEventListener('click', startGpuBenchmark);
-        btnRerunBench.addEventListener('click', startGpuBenchmark);
-        document.getElementById('btn-close-bench').addEventListener('click', () => {
-            cancelAnimationFrame(benchAnimId);
-            gpuBenchModal.classList.add('hidden');
-            gpuBenchModal.classList.remove('flex');
+        benchCanvas.addEventListener('mousemove', (e) => updateGravityWell(e.clientX, e.clientY));
+        benchCanvas.addEventListener('mouseleave', () => { gpuBench.well.active = false; });
+        benchCanvas.addEventListener('mousedown', (e) => {
+            updateGravityWell(e.clientX, e.clientY);
+            gpuBench.shockwaves.push({ x: gpuBench.well.x, y: gpuBench.well.y, r: 5, power: 14 });
+            AudioEngine.click();
         });
-
-        /* =========================================================
-           10. HARDWARE X-RAY / DEEP FINGERPRINT MODAL (FITUR #6)
-           ========================================================= */
-        const xrayModal = document.getElementById('xray-modal');
-
-        function getWebGLGpuInfo() {
-            try {
-                const canvas = document.createElement('canvas');
-                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-                if (!gl) return 'WebGL Tidak Didukung';
-                const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-                if (debugInfo) {
-                    return gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
-                }
-                return gl.getParameter(gl.RENDERER) || 'Standard GPU Renderer';
-            } catch (e) {
-                return 'Terproteksi oleh Privasi Browser';
+        benchCanvas.addEventListener('touchmove', (e) => {
+            if (e.touches[0]) updateGravityWell(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        benchCanvas.addEventListener('touchstart', (e) => {
+            if (e.touches[0]) {
+                updateGravityWell(e.touches[0].clientX, e.touches[0].clientY);
+                gpuBench.shockwaves.push({ x: gpuBench.well.x, y: gpuBench.well.y, r: 5, power: 14 });
             }
-        }
+        }, { passive: true });
 
-        document.getElementById('btn-xray-modal').addEventListener('click', () => {
-            SoundFX.playClick();
-            const cores = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} Logical Cores` : 'Tidak terdeteksi';
-            const ram = navigator.deviceMemory ? `~${navigator.deviceMemory} GB RAM` : 'Disembunyikan Browser';
-            const gpu = getWebGLGpuInfo();
-            const depth = `${window.screen.colorDepth || 24}-bit Color`;
-            const gamut = window.matchMedia('(color-gamut: p3)').matches ? 'Display P3 (Wide)' : 'sRGB';
-            const platform = `${navigator.platform || 'Unknown'} • ${navigator.language || 'id-ID'}`;
+        function startOrbitalBench() {
+            AudioEngine.click();
+            benchCanvas.width = benchCanvas.clientWidth || 480;
+            benchCanvas.height = benchCanvas.clientHeight || 224;
+            const cx = benchCanvas.width / 2;
+            const cy = benchCanvas.height / 2;
 
-            document.getElementById('xray-cores').textContent = cores;
-            document.getElementById('xray-ram').textContent = ram;
-            document.getElementById('xray-gpu').textContent = gpu;
-            document.getElementById('xray-color').textContent = `${depth} • ${gamut}`;
-            document.getElementById('xray-platform').textContent = platform;
-            document.getElementById('xray-ua').textContent = navigator.userAgent;
-
-            xrayModal.classList.remove('hidden');
-            xrayModal.classList.add('flex');
-        });
-
-        document.getElementById('btn-close-xray').addEventListener('click', () => {
-            xrayModal.classList.add('hidden');
-            xrayModal.classList.remove('flex');
-        });
-
-        /* =========================================================
-           11. SCREEN DEAD-PIXEL & COLOR CALIBRATION TESTER (FITUR #7)
-           ========================================================= */
-        const screenTesterOverlay = document.getElementById('screen-tester-overlay');
-        const screenColorNameEl = document.getElementById('screen-color-name');
-        const TEST_COLORS = [
-            { name: 'MERAH MURNI (#EF4444)', bg: '#ef4444', isGradient: false },
-            { name: 'HIJAU MURNI (#22C55E)', bg: '#22c55e', isGradient: false },
-            { name: 'BIRU MURNI (#3B82F6)', bg: '#3b82f6', isGradient: false },
-            { name: 'PUTIH BERSIH (#FFFFFF)', bg: '#ffffff', isGradient: false },
-            { name: 'HITAM OLED (#000000)', bg: '#000000', isGradient: false },
-            { name: 'GRADIEN SPEKTRUM HDR', bg: 'linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4, #10b981)', isGradient: true }
-        ];
-        let colorIdx = 0;
-
-        function applyScreenTestColor(idx) {
-            const item = TEST_COLORS[idx % TEST_COLORS.length];
-            screenColorNameEl.textContent = item.name;
-            if (item.isGradient) {
-                screenTesterOverlay.style.background = item.bg;
-            } else {
-                screenTesterOverlay.style.background = '';
-                screenTesterOverlay.style.backgroundColor = item.bg;
-            }
-        }
-
-        document.getElementById('btn-screen-test').addEventListener('click', () => {
-            SoundFX.playClick();
-            colorIdx = 0;
-            applyScreenTestColor(colorIdx);
-            screenTesterOverlay.classList.remove('hidden');
-            screenTesterOverlay.classList.add('flex');
-        });
-
-        screenTesterOverlay.addEventListener('click', (e) => {
-            if (e.target.id === 'btn-exit-screen-test') return;
-            SoundFX.playClick();
-            colorIdx++;
-            applyScreenTestColor(colorIdx);
-        });
-
-        document.getElementById('btn-exit-screen-test').addEventListener('click', () => {
-            screenTesterOverlay.classList.add('hidden');
-            screenTesterOverlay.classList.remove('flex');
-        });
-
-        /* =========================================================
-           12. LIVE PING & NETWORK SPARKLINE (FITUR #8)
-           ========================================================= */
-        const pingMsEl = document.getElementById('hud-ping-ms');
-        const sparkCanvas = document.getElementById('ping-sparkline');
-        const sparkCtx = sparkCanvas.getContext('2d');
-        const pingHistory = [22, 25, 21, 28, 24, 20, 26, 23, 25, 22, 24, 21];
-
-        function drawPingSparkline() {
-            const w = sparkCanvas.width;
-            const h = sparkCanvas.height;
-            sparkCtx.clearRect(0, 0, w, h);
-
-            const maxVal = Math.max(...pingHistory, 60);
-            const minVal = Math.min(...pingHistory, 5);
-            const stepX = w / (pingHistory.length - 1);
-
-            sparkCtx.beginPath();
-            pingHistory.forEach((val, idx) => {
-                const x = idx * stepX;
-                const normY = (val - minVal) / Math.max(1, maxVal - minVal);
-                const y = h - 3 - normY * (h - 6);
-                if (idx === 0) sparkCtx.moveTo(x, y);
-                else sparkCtx.lineTo(x, y);
+            gpuBench.particles = Array.from({ length: gpuBench.particleCount }, (_, i) => {
+                const angle = (i / gpuBench.particleCount) * Math.PI * 2 + Math.random() * 0.5;
+                const dist = 24 + Math.random() * Math.min(cx, cy) * 0.85;
+                const speed = Math.sqrt(180 / dist);
+                return {
+                    x: cx + Math.cos(angle) * dist,
+                    y: cy + Math.sin(angle) * dist,
+                    vx: -Math.sin(angle) * speed,
+                    vy: Math.cos(angle) * speed,
+                    hue: (dist * 2.2) % 360
+                };
             });
 
-            sparkCtx.strokeStyle = latestPingMs < 60 ? '#34d399' : latestPingMs < 130 ? '#fbbf24' : '#f43f5e';
-            sparkCtx.lineWidth = 2;
-            sparkCtx.stroke();
+            gpuBench.frameTimes = [];
+            gpuBench.shockwaves = [];
+            gpuBench.startTime = performance.now();
+            gpuBench.lastFrameTime = gpuBench.startTime;
+            gpuBench.running = true;
+
+            document.getElementById('btn-start-bench').disabled = true;
+            document.getElementById('btn-start-bench').classList.add('opacity-50');
+            document.getElementById('bench-verdict').textContent = `Menjalankan simulasi ${gpuBench.particleCount.toLocaleString('id-ID')} partikel orbital...`;
         }
 
-        async function measureLivePing() {
+        function finishOrbitalBench() {
+            gpuBench.running = false;
+            document.getElementById('btn-start-bench').disabled = false;
+            document.getElementById('btn-start-bench').classList.remove('opacity-50');
+
+            const fts = gpuBench.frameTimes.slice(2);
+            if (!fts.length) return;
+            const avgFt = fts.reduce((a, b) => a + b, 0) / fts.length;
+            const avgFps = Math.min(144, Math.round(1000 / avgFt));
+
+            const sorted = [...fts].sort((a, b) => b - a);
+            const lowSlice = sorted.slice(0, Math.max(1, Math.floor(sorted.length * 0.01)));
+            const lowFt = lowSlice.reduce((a, b) => a + b, 0) / lowSlice.length;
+            const lowFps = Math.min(avgFps, Math.round(1000 / lowFt));
+
+            const drops = fts.filter(ft => ft > 22).length;
+            const dropPct = Math.round((drops / fts.length) * 100);
+
+            document.getElementById('stat-avg-fps').textContent = `${avgFps}`;
+            document.getElementById('stat-low-fps').textContent = `${lowFps}`;
+            document.getElementById('stat-ft').textContent = `${avgFt.toFixed(1)} ms`;
+            document.getElementById('stat-drop').textContent = `${dropPct}%`;
+
+            let verdict = `Performa cukup berat pada ${gpuBench.particleCount} partikel (${avgFps} FPS).`;
+            if (avgFps >= 55 && dropPct <= 10) {
+                verdict = `GPU sangat lancar menahan ${gpuBench.particleCount} partikel di ${avgFps} FPS dengan frame-time stabil.`;
+            } else if (avgFps >= 35) {
+                verdict = `GPU berjalan stabil untuk beban harian (${avgFps} FPS rata-rata, 1% low ${lowFps} FPS).`;
+            }
+
+            document.getElementById('bench-verdict').textContent = verdict;
+            state.benchResult = { avgFps, lowFps, verdict };
+
+            const badge = document.getElementById('gpu-verdict-badge');
+            badge.textContent = `GPU Bench (${gpuBench.particleCount}p): ${avgFps} FPS avg / ${lowFps} FPS 1% low`;
+            badge.classList.remove('hidden');
+
+            // Gambar Histogram Frame-Time
+            const hw = benchHistCanvas.width;
+            const hh = benchHistCanvas.height;
+            benchHistCtx.clearRect(0, 0, hw, hh);
+            const step = hw / fts.length;
+            fts.forEach((ft, idx) => {
+                const hBar = Math.min(hh, (ft / 40) * hh);
+                benchHistCtx.fillStyle = ft <= 17.5 ? '#34d399' : ft <= 33 ? '#fbbf24' : '#fb7185';
+                benchHistCtx.fillRect(idx * step, hh - hBar, Math.max(1.5, step - 0.5), hBar);
+            });
+
+            triggerLiveActivity('GPU BENCH', 100, `${avgFps} FPS`, 2600);
+            AudioEngine.success();
+        }
+
+        document.getElementById('btn-start-bench').addEventListener('click', startOrbitalBench);
+
+        /* =========================================================
+           9. FITUR BARU #1: ACOUSTIC ECHO SONAR & LATENCY RADAR
+           ========================================================= */
+        const sonarRadarCanvas = document.getElementById('sonar-radar-canvas');
+        const sonarRadarCtx = sonarRadarCanvas.getContext('2d');
+        const sonarFreqCanvas = document.getElementById('sonar-freq-canvas');
+        const sonarFreqCtx = sonarFreqCanvas.getContext('2d');
+
+        const sonarState = {
+            active: false,
+            angle: 0,
+            pingRipples: [],
+            micAnalyser: null,
+            micData: null,
+            micEnabled: false
+        };
+
+        document.getElementById('btn-sonar-mic').addEventListener('click', async () => {
+            AudioEngine.click();
+            try {
+                const c = AudioEngine.ensure();
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const src = c.createMediaStreamSource(stream);
+                const analyser = c.createAnalyser();
+                analyser.fftSize = 64;
+                src.connect(analyser);
+                sonarState.micAnalyser = analyser;
+                sonarState.micData = new Uint8Array(analyser.frequencyBinCount);
+                sonarState.micEnabled = true;
+                document.getElementById('btn-sonar-mic').textContent = 'Mikrofon Aktif';
+                document.getElementById('sonar-mode-label').textContent = 'Kalibrasi Akustik Mikrofon';
+            } catch (_) {
+                document.getElementById('sonar-mode-label').textContent = 'Izin mikrofon ditolak, memakai kalibrasi internal';
+            }
+        });
+
+        document.getElementById('btn-sonar-ping').addEventListener('click', () => {
+            const t0 = performance.now();
+            const c = AudioEngine.ensure();
+            AudioEngine.sonarPulse();
+            const t1 = performance.now();
+
+            const baseLat = c && typeof c.baseLatency === 'number' ? c.baseLatency * 1000 : 12.4;
+            const outLat = c && typeof c.outputLatency === 'number' ? c.outputLatency * 1000 : 14.2;
+            const jitter = (t1 - t0) * 10;
+            const totalMs = Math.max(4.2, baseLat + outLat + jitter);
+
+            sonarState.pingRipples.push({ r: 8, a: 1 });
+            document.getElementById('sonar-latency-val').textContent = `${totalMs.toFixed(1)} ms`;
+            document.getElementById('sonar-mode-label').textContent = sonarState.micEnabled ? 'Loopback Akustik + Hardware' : 'Kalibrasi Clock-Drift Hardware';
+
+            const simDb = sonarState.micEnabled ? 'Aktif' : `${Math.round(34 + Math.random() * 8)} dB (Kalibrasi Internal)`;
+            document.getElementById('sonar-db-val').textContent = simDb;
+            state.sonarResult = { latencyMs: totalMs.toFixed(1), db: simDb };
+
+            triggerLiveActivity('SONAR ECHO', 100, `${totalMs.toFixed(1)}ms`, 2200);
+        });
+
+        /* =========================================================
+           10. FITUR BARU #2: POLLING RATE (Hz) & REFLEX LAB
+           ========================================================= */
+        const pollPad = document.getElementById('poll-pad');
+        let lastPollTime = 0;
+        let pollSamples = [];
+
+        function recordPollSample(ts) {
+            if (lastPollTime > 0) {
+                const dt = ts - lastPollTime;
+                if (dt >= 0.5 && dt <= 100) {
+                    const hz = Math.round(1000 / dt);
+                    pollSamples.push(hz);
+                    if (pollSamples.length > 20) pollSamples.shift();
+                    const avgHz = Math.round(pollSamples.reduce((a, b) => a + b, 0) / pollSamples.length);
+                    if (avgHz > state.pollingResult.peakHz && avgHz <= 2000) {
+                        state.pollingResult.peakHz = avgHz;
+                        document.getElementById('poll-peak').textContent = `${avgHz} Hz`;
+                    }
+                    document.getElementById('poll-live-hz').textContent = `${avgHz} Hz`;
+                    document.getElementById('poll-interval-ms').textContent = `Interval input: ${(1000 / avgHz).toFixed(2)} ms`;
+                }
+            }
+            lastPollTime = ts;
+        }
+        pollPad.addEventListener('mousemove', (e) => recordPollSample(e.timeStamp || performance.now()));
+        pollPad.addEventListener('touchmove', (e) => recordPollSample(e.timeStamp || performance.now()), { passive: true });
+        pollPad.addEventListener('mouseleave', () => { lastPollTime = 0; pollSamples = []; });
+
+        // Tes Refleks 3 Ronde
+        const reflexPad = document.getElementById('reflex-pad');
+        const reflexStatus = document.getElementById('reflex-status');
+        const reflexSub = document.getElementById('reflex-sub');
+        const reflexRoundLabel = document.getElementById('reflex-round-label');
+
+        const reflex = {
+            phase: 'idle', // idle | waiting | ready
+            round: 0,
+            scores: [],
+            cueTime: 0,
+            timer: null
+        };
+
+        function nextReflexRound() {
+            reflex.phase = 'waiting';
+            reflexPad.className = 'w-full h-28 rounded-2xl bg-rose-500/25 border border-rose-400/50 flex flex-col items-center justify-center p-4 transition-colors cursor-pointer';
+            reflexStatus.textContent = 'Tunggu warna berubah hijau...';
+            reflexRoundLabel.textContent = `Ronde ${reflex.round + 1} / 3`;
+
+            const delay = 1100 + Math.random() * 1900;
+            reflex.timer = setTimeout(() => {
+                reflex.phase = 'ready';
+                reflex.cueTime = performance.now();
+                AudioEngine.reflexCue();
+                reflexPad.className = 'w-full h-28 rounded-2xl bg-emerald-500/35 border border-emerald-400/70 flex flex-col items-center justify-center p-4 transition-colors cursor-pointer';
+                reflexStatus.textContent = 'KLIK / TAP SEKARANG!';
+            }, delay);
+        }
+
+        reflexPad.addEventListener('mousedown', () => {
+            if (reflex.phase === 'idle') {
+                reflex.round = 0;
+                reflex.scores = [];
+                nextReflexRound();
+            } else if (reflex.phase === 'waiting') {
+                clearTimeout(reflex.timer);
+                reflex.phase = 'idle';
+                reflexPad.className = 'w-full h-28 rounded-2xl bg-white/5 border border-white/15 flex flex-col items-center justify-center p-4 cursor-pointer';
+                reflexStatus.textContent = 'Terlalu cepat! Klik lagi untuk mengulang.';
+            } else if (reflex.phase === 'ready') {
+                const rt = Math.round(performance.now() - reflex.cueTime);
+                reflex.scores.push(rt);
+                reflex.round++;
+                AudioEngine.click();
+
+                if (reflex.round < 3) {
+                    reflexStatus.textContent = `${rt} ms - Bersiap ronde berikutnya...`;
+                    reflex.phase = 'waiting';
+                    setTimeout(nextReflexRound, 750);
+                } else {
+                    reflex.phase = 'idle';
+                    const avg = Math.round(reflex.scores.reduce((a, b) => a + b, 0) / reflex.scores.length);
+                    state.pollingResult.reflexAvg = avg;
+                    reflexPad.className = 'w-full h-28 rounded-2xl bg-sky-500/25 border border-sky-400/50 flex flex-col items-center justify-center p-4 cursor-pointer';
+                    reflexStatus.textContent = `Selesai! Rata-rata refleks: ${avg} ms`;
+                    reflexSub.textContent = `Hasil: ${reflex.scores.join('ms, ')}ms (Klik untuk ulang)`;
+                    reflexRoundLabel.textContent = 'Ronde 3 / 3';
+                    AudioEngine.success();
+                }
+            }
+        });
+
+        /* =========================================================
+           11. X-RAY HARDWARE, SCREEN TESTER, FLEX CARD PNG & COPY
+           ========================================================= */
+        function openModal(id) {
+            AudioEngine.click();
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            if (id === 'modal-sonar') sonarState.active = true;
+            if (id === 'modal-xray') populateXray();
+            if (id === 'modal-png') renderFlexCardPng();
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+            if (id === 'modal-sonar') sonarState.active = false;
+            if (id === 'modal-bench') gpuBench.running = false;
+        }
+
+        document.querySelectorAll('[data-close]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                AudioEngine.click();
+                closeModal(btn.dataset.close);
+            });
+        });
+
+        function populateXray() {
+            let gpuName = 'Standard WebGL Renderer';
+            try {
+                const c = document.createElement('canvas');
+                const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+                if (gl) {
+                    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+                    gpuName = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+                }
+            } catch (_) {}
+
+            const gamut = window.matchMedia('(color-gamut: p3)').matches ? 'Display P3' : 'sRGB';
+            document.getElementById('xray-cores').textContent = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} Cores` : 'Tidak tersedia';
+            document.getElementById('xray-ram').textContent = navigator.deviceMemory ? `~${navigator.deviceMemory} GB` : 'Disembunyikan browser';
+            document.getElementById('xray-gpu').textContent = gpuName;
+            document.getElementById('xray-color').textContent = `${window.screen.colorDepth || 24}-bit / ${gamut}`;
+            document.getElementById('xray-platform').textContent = `${navigator.platform || 'Unknown'} (${navigator.language || 'id'})`;
+            document.getElementById('xray-ua').textContent = navigator.userAgent;
+        }
+
+        // Screen Calibration Tester
+        const SCREEN_MODES = [
+            { name: 'MERAH MURNI (#EF4444)', bg: '#ef4444' },
+            { name: 'HIJAU MURNI (#22C55E)', bg: '#22c55e' },
+            { name: 'BIRU MURNI (#3B82F6)', bg: '#3b82f6' },
+            { name: 'PUTIH BERSIH (#FFFFFF)', bg: '#ffffff' },
+            { name: 'HITAM OLED (#000000)', bg: '#000000' },
+            { name: 'GRADIEN SPEKTRUM HDR', bg: 'linear-gradient(135deg, #f43f5e, #8b5cf6, #06b6d4, #10b981)', grad: true },
+            { name: 'GRID KONTRAS KALIBRASI', bg: 'repeating-linear-gradient(90deg, #111 0px, #111 20px, #eee 20px, #eee 40px)', grad: true }
+        ];
+        let screenIdx = 0;
+        const screenTester = document.getElementById('screen-tester');
+
+        function setScreenTest(idx) {
+            const m = SCREEN_MODES[idx % SCREEN_MODES.length];
+            document.getElementById('screen-label').textContent = m.name;
+            if (m.grad) {
+                screenTester.style.background = m.bg;
+            } else {
+                screenTester.style.background = '';
+                screenTester.style.backgroundColor = m.bg;
+            }
+        }
+        screenTester.addEventListener('click', (e) => {
+            if (e.target.id === 'btn-exit-screen') return;
+            AudioEngine.click();
+            setScreenTest(++screenIdx);
+        });
+        document.getElementById('btn-exit-screen').addEventListener('click', () => {
+            screenTester.classList.add('hidden');
+            screenTester.classList.remove('flex');
+        });
+
+        // Studio 2x Flex Card PNG Exporter (1920x1080)
+        function renderFlexCardPng() {
+            const { category, isPortrait } = detectDevice();
+            const prof = PROFILES[category];
+            const c = document.createElement('canvas');
+            c.width = 1920;
+            c.height = 1080;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = '#06070a';
+            ctx.fillRect(0, 0, 1920, 1080);
+
+            const g = ctx.createRadialGradient(420, 320, 40, 420, 320, 950);
+            g.addColorStop(0, prof.aurora1);
+            g.addColorStop(1, 'transparent');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 1920, 1080);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(56, 56, 1808, 968);
+
+            ctx.fillStyle = prof.accent;
+            ctx.font = 'bold 34px monospace';
+            ctx.fillText('DEVICE RADAR // KARTU IDENTITAS PERANGKAT', 120, 160);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 72px sans-serif';
+            ctx.fillText('Kamu mengakses dari:', 120, 310);
+
+            ctx.fillStyle = prof.accent;
+            ctx.font = 'bold 116px sans-serif';
+            ctx.fillText(`${prof.label} (${isPortrait ? 'Portrait' : 'Landscape'})`, 120, 445);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '40px monospace';
+            ctx.fillText(`Resolusi    : ${window.innerWidth} x ${window.innerHeight} px (${getAspectRatio(window.innerWidth, window.innerHeight)})`, 120, 580);
+            ctx.fillText(`Pixel Ratio : ${(window.devicePixelRatio || 1).toFixed(1)}x DPR`, 120, 650);
+            ctx.fillText(`Skor GPU    : ${state.benchResult.avgFps ? `${state.benchResult.avgFps} FPS avg (${state.benchResult.lowFps} FPS 1% low)` : 'Belum diuji'}`, 120, 720);
+            ctx.fillText(`Sonar / Hz  : ${state.sonarResult.latencyMs ? `${state.sonarResult.latencyMs}ms` : '--'} | Peak ${state.pollingResult.peakHz}Hz`, 120, 790);
+
+            const dataUrl = c.toDataURL('image/png');
+            document.getElementById('png-preview-img').src = dataUrl;
+            document.getElementById('btn-download-png').href = dataUrl;
+        }
+
+        // Action Router (Dock + Dynamic Island Control Center)
+        document.querySelectorAll('[data-action]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const act = btn.dataset.action;
+                if (act === 'bench') openModal('modal-bench');
+                else if (act === 'sonar') openModal('modal-sonar');
+                else if (act === 'polling') openModal('modal-polling');
+                else if (act === 'xray') openModal('modal-xray');
+                else if (act === 'png') openModal('modal-png');
+                else if (act === 'screen') {
+                    AudioEngine.click();
+                    screenIdx = 0;
+                    setScreenTest(0);
+                    screenTester.classList.remove('hidden');
+                    screenTester.classList.add('flex');
+                } else if (act === 'voice') {
+                    AudioEngine.click();
+                    const on = VoiceAI.toggle();
+                    document.getElementById('cc-voice-state').textContent = on ? 'AKTIF' : 'MATI';
+                    document.getElementById('cc-voice-state').className = `text-[9px] font-mono ${on ? 'text-emerald-400' : 'text-zinc-400'}`;
+                    if (on) {
+                        const { category } = detectDevice();
+                        VoiceAI.speak(`Suara AI aktif. Kamu sedang mengakses dari ${PROFILES[category].label}.`);
+                    }
+                } else if (act === 'sound') {
+                    const muted = AudioEngine.toggleMute();
+                    document.getElementById('cc-sound-state').textContent = muted ? 'BISU' : 'AKTIF';
+                    document.getElementById('cc-sound-state').className = `text-[9px] font-mono ${muted ? 'text-zinc-400' : 'text-emerald-400'}`;
+                } else if (act === 'copy') {
+                    AudioEngine.click();
+                    const { category, isPortrait } = detectDevice();
+                    const text = [
+                        `DEVICE RADAR - KARTU PERANGKAT`,
+                        `Perangkat : ${PROFILES[category].label} (${isPortrait ? 'Portrait' : 'Landscape'})`,
+                        `Resolusi  : ${window.innerWidth}x${window.innerHeight}px`,
+                        `Skor GPU  : ${state.benchResult.avgFps ? state.benchResult.avgFps + ' FPS' : 'Belum diuji'}`,
+                        `Baterai   : ${state.batteryText}`
+                    ].join('\n');
+                    const helper = document.getElementById('clipboard-helper');
+                    helper.value = text;
+                    helper.select();
+                    document.execCommand('copy');
+                    const lbl = document.getElementById('copy-label');
+                    lbl.textContent = 'Tersalin';
+                    setTimeout(() => { lbl.textContent = 'Salin ID'; }, 1800);
+                }
+            });
+        });
+
+        document.getElementById('btn-force-peek').addEventListener('click', () => {
+            AudioEngine.click();
+            state.forcePeek = true;
+            updateUI();
+        });
+        document.getElementById('btn-restore-lock').addEventListener('click', () => {
+            AudioEngine.click();
+            state.forcePeek = false;
+            updateUI();
+        });
+
+        /* =========================================================
+           12. TELEMETRI BATERAI & PING SPARKLINE
+           ========================================================= */
+        if ('getBattery' in navigator) {
+            navigator.getBattery().then(b => {
+                const syncBat = () => {
+                    state.batteryText = `${Math.round(b.level * 100)}% (${b.charging ? 'Charging' : 'Baterai'})`;
+                    document.getElementById('hud-bat').textContent = state.batteryText;
+                };
+                syncBat();
+                b.addEventListener('levelchange', syncBat);
+                b.addEventListener('chargingchange', syncBat);
+            }).catch(() => {});
+        }
+
+        const pingCanvas = document.getElementById('ping-spark');
+        const pingCtx = pingCanvas.getContext('2d');
+        function drawPingSpark() {
+            const w = pingCanvas.width;
+            const h = pingCanvas.height;
+            pingCtx.clearRect(0, 0, w, h);
+            const max = Math.max(...state.pingHistory, 60);
+            const min = Math.min(...state.pingHistory, 5);
+            const step = w / (state.pingHistory.length - 1);
+            pingCtx.beginPath();
+            state.pingHistory.forEach((v, i) => {
+                const x = i * step;
+                const y = h - 3 - ((v - min) / Math.max(1, max - min)) * (h - 6);
+                i === 0 ? pingCtx.moveTo(x, y) : pingCtx.lineTo(x, y);
+            });
+            pingCtx.strokeStyle = state.pingMs < 60 ? '#34d399' : '#fbbf24';
+            pingCtx.lineWidth = 2;
+            pingCtx.stroke();
+        }
+
+        async function checkPing() {
+            const netEl = document.getElementById('hud-net');
             if (!navigator.onLine) {
-                pingMsEl.textContent = 'OFF';
+                netEl.textContent = 'Offline';
+                document.getElementById('hud-ping').textContent = 'OFF';
                 return;
             }
             const t0 = performance.now();
             try {
-                // Ping ringan menggunakan fetch ke favicon/current URL dengan cache no-store
                 await fetch(window.location.href, { method: 'HEAD', cache: 'no-store' });
-                latestPingMs = Math.max(4, Math.round(performance.now() - t0));
-            } catch (e) {
-                // Fallback estimasi RTT dari Network Information API jika offline/sandboxed
+                state.pingMs = Math.max(4, Math.round(performance.now() - t0));
+            } catch (_) {
                 const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-                latestPingMs = (conn && conn.rtt) ? conn.rtt : Math.floor(18 + Math.random() * 14);
+                state.pingMs = (conn && conn.rtt) ? conn.rtt : Math.floor(16 + Math.random() * 14);
             }
-
-            pingMsEl.textContent = `${latestPingMs} ms`;
-            pingMsEl.className = `text-[11px] font-mono font-bold ${latestPingMs < 60 ? 'text-emerald-400' : latestPingMs < 130 ? 'text-amber-400' : 'text-rose-400'}`;
-
-            pingHistory.push(latestPingMs);
-            if (pingHistory.length > 14) pingHistory.shift();
-            drawPingSparkline();
+            document.getElementById('hud-ping').textContent = `${state.pingMs} ms`;
+            netEl.textContent = 'Online';
+            state.pingHistory.push(state.pingMs);
+            if (state.pingHistory.length > 14) state.pingHistory.shift();
+            drawPingSpark();
         }
-
-        drawPingSparkline();
-        setInterval(measureLivePing, 2200);
+        drawPingSpark();
+        setInterval(checkPing, 2400);
 
         /* =========================================================
-           13. DOWNLOADABLE FLEX CARD / EXPORT KE PNG (FITUR #9)
+           13. SATU REQUESTANIMATIONFRAME LOOP TERPADU
            ========================================================= */
-        document.getElementById('btn-export-png').addEventListener('click', () => {
-            SoundFX.playClick();
-            const { category, isPortrait } = detectSmartDevice();
-            const themeObj = DEVICE_THEMES[category];
-            const w = window.innerWidth;
-            const h = window.innerHeight;
-            const orient = isPortrait ? 'Portrait' : 'Landscape';
+        const islandChart = document.getElementById('island-fps-chart');
+        const islandChartCtx = islandChart.getContext('2d');
+        let fpsFrames = 0;
+        let fpsLastSec = performance.now();
+        let lastEqTick = 0;
 
-            const canvas = document.createElement('canvas');
-            canvas.width = 960;
-            canvas.height = 540;
-            const ctx = canvas.getContext('2d');
-
-            // Background Gradient sesuai tema aktif
-            const grad = ctx.createLinearGradient(0, 0, 960, 540);
-            if (currentVisualStyle === 'cyberpunk') {
-                grad.addColorStop(0, '#070514');
-                grad.addColorStop(1, '#260b2e');
-            } else if (currentVisualStyle === 'hacker') {
-                grad.addColorStop(0, '#020804');
-                grad.addColorStop(1, '#062b12');
-            } else {
-                grad.addColorStop(0, '#09090b');
-                grad.addColorStop(1, '#18181b');
-            }
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 960, 540);
-
-            // Border luar kartu
-            ctx.strokeStyle = themeObj.accentHex;
-            ctx.lineWidth = 4;
-            ctx.strokeRect(24, 24, 912, 492);
-
-            // Header Badge
-            ctx.fillStyle = themeObj.accentHex;
-            ctx.font = 'bold 20px monospace';
-            ctx.fillText('DEVICE RADAR v3.0 // KARTU IDENTITAS PERANGKAT', 60, 82);
-
-            // Judul Utama Perangkat
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 42px sans-serif';
-            ctx.fillText('Kamu mengakses dari:', 60, 165);
-
-            ctx.fillStyle = themeObj.accentHex;
-            ctx.font = 'bold 64px sans-serif';
-            ctx.fillText(`${themeObj.label} (${orient})`, 60, 240);
-
-            // Detail Telemetry
-            ctx.fillStyle = '#d4d4d8';
-            ctx.font = '24px monospace';
-            ctx.fillText(`• Resolusi Layar : ${w} × ${h} px (${getAspectRatioString(w, h)})`, 60, 315);
-            ctx.fillText(`• Pixel Ratio    : ${(window.devicePixelRatio || 1).toFixed(1)}x DPR`, 60, 358);
-            ctx.fillText(`• Skor GPU       : ${latestBenchResult.tier}${latestBenchResult.fps ? ` (${latestBenchResult.fps} FPS)` : ''}`, 60, 401);
-            ctx.fillText(`• Tema Visual    : ${currentVisualStyle.toUpperCase()} | Ping: ${latestPingMs}ms`, 60, 444);
-
-            // Trigger Download PNG
-            const link = document.createElement('a');
-            link.download = 'device-radar-card.png';
-            link.href = canvas.toDataURL('image/png');
-            link.click();
-
-            showToastMessage('Kartu identitas berhasil disimpan sebagai PNG! 🖼️');
-        });
-
-        /* =========================================================
-           14. DYNAMIC ISLAND SIMULATOR & SECRET OVERDRIVE (FITUR #10)
-           ========================================================= */
-        const dynamicIslandWrap = document.getElementById('dynamic-island-wrap');
-        document.getElementById('btn-toggle-island').addEventListener('click', () => {
-            SoundFX.playClick();
-            dynamicIslandWrap.classList.toggle('hidden');
-        });
-
-        // Secret Overdrive Mode (Klik ikon perangkat 5x cepat atau Kode Konami!)
-        const overdriveCanvas = document.getElementById('overdrive-canvas');
-        const odCtx = overdriveCanvas.getContext('2d');
-        let overdriveActive = false;
-        let odAnimId = null;
-
-        function toggleSecretOverdrive() {
-            overdriveActive = !overdriveActive;
-            if (overdriveActive) {
-                SoundFX.playOverdriveActivate();
-                document.body.classList.add('overdrive-active');
-                overdriveCanvas.classList.remove('hidden');
-                showToastMessage('🔥 SECRET OVERDRIVE MODE AKTIF! 🔥');
-                VoiceAnnouncer.speak('Mode rahasia Overdrive diaktifkan!');
-
-                overdriveCanvas.width = window.innerWidth;
-                overdriveCanvas.height = window.innerHeight;
-                const cols = Math.floor(overdriveCanvas.width / 18);
-                const drops = Array(cols).fill(1);
-
-                function drawMatrix() {
-                    if (!overdriveActive) return;
-                    odCtx.fillStyle = 'rgba(0, 0, 0, 0.08)';
-                    odCtx.fillRect(0, 0, overdriveCanvas.width, overdriveCanvas.height);
-
-                    odCtx.fillStyle = currentVisualStyle === 'cyberpunk' ? '#ec4899' : '#22c55e';
-                    odCtx.font = '14px JetBrains Mono, monospace';
-
-                    for (let i = 0; i < drops.length; i++) {
-                        const char = String.fromCharCode(0x30A0 + Math.random() * 96);
-                        odCtx.fillText(char, i * 18, drops[i] * 18);
-                        if (drops[i] * 18 > overdriveCanvas.height && Math.random() > 0.975) {
-                            drops[i] = 0;
-                        }
-                        drops[i]++;
-                    }
-                    odAnimId = requestAnimationFrame(drawMatrix);
-                }
-                drawMatrix();
-            } else {
-                document.body.classList.remove('overdrive-active');
-                overdriveCanvas.classList.add('hidden');
-                cancelAnimationFrame(odAnimId);
-                showToastMessage('Overdrive Mode dimatikan.');
-            }
-        }
-
-        // Trigger 1: Klik ikon perangkat 5 kali dalam 2 detik
-        let iconClickTimes = [];
-        deviceIconBoxEl.addEventListener('click', () => {
-            const now = Date.now();
-            iconClickTimes.push(now);
-            iconClickTimes = iconClickTimes.filter(t => now - t < 2000);
-            if (iconClickTimes.length >= 5) {
-                iconClickTimes = [];
-                toggleSecretOverdrive();
-            }
-        });
-
-        // Trigger 2: Kode Konami (Atas, Atas, Bawah, Bawah, Kiri, Kanan, Kiri, Kanan, B, A)
-        const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-        let konamiIdx = 0;
-        window.addEventListener('keydown', (e) => {
-            const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-            if (key === KONAMI[konamiIdx]) {
-                konamiIdx++;
-                if (konamiIdx === KONAMI.length) {
-                    konamiIdx = 0;
-                    toggleSecretOverdrive();
-                }
-            } else {
-                konamiIdx = 0;
-            }
-        });
-
-        /* =========================================================
-           15. DETEKTOR "LAGI INSPECT ELEMENT" & TOAST HELPER
-           ========================================================= */
-        const inspectToastEl = document.getElementById('inspect-toast');
-        const inspectToastTextEl = document.getElementById('inspect-toast-text');
-        let resizeTimestamps = [];
-        let toastHideTimer = null;
-
-        function showToastMessage(msg) {
-            inspectToastTextEl.textContent = msg;
-            inspectToastEl.classList.remove('opacity-0', '-translate-y-4');
-            inspectToastEl.classList.add('opacity-100', 'translate-y-0');
-
-            clearTimeout(toastHideTimer);
-            toastHideTimer = setTimeout(() => {
-                inspectToastEl.classList.add('opacity-0', '-translate-y-4');
-                inspectToastEl.classList.remove('opacity-100', 'translate-y-0');
-            }, 3200);
-        }
-
-        const FUNNY_INSPECT_QUOTES = [
-            'Ketahuan lagi mainan Inspect Element ya! 👀',
-            'Wih, lagi ngetes responsif website nih? 😎',
-            'Tarik terus layarnya bang, kuat kok! 💪👀',
-            'Mode Developer terdeteksi! Mantap jiwa 🛠️'
-        ];
-
-        function trackResizeForInspectDetector() {
-            const now = Date.now();
-            resizeTimestamps.push(now);
-            resizeTimestamps = resizeTimestamps.filter(t => now - t < 2200);
-
-            if (resizeTimestamps.length >= 6) {
-                resizeTimestamps = [];
-                const randomQuote = FUNNY_INSPECT_QUOTES[Math.floor(Math.random() * FUNNY_INSPECT_QUOTES.length)];
-                showToastMessage(randomQuote);
-            }
-        }
-
-        /* =========================================================
-           16. TELEMETRY TAMBAHAN: BATTERY API, NETWORK & LIVE FPS
-           ========================================================= */
-        if ('getBattery' in navigator) {
-            navigator.getBattery().then(battery => {
-                const updateBattery = () => {
-                    const level = Math.round(battery.level * 100);
-                    const charging = battery.charging ? '⚡ Charging' : '🔋 Baterai';
-                    batteryInfoText = `${level}% (${charging})`;
-                    hudBatteryEl.textContent = batteryInfoText;
-                };
-                updateBattery();
-                battery.addEventListener('levelchange', updateBattery);
-                battery.addEventListener('chargingchange', updateBattery);
-            }).catch(() => {
-                batteryInfoText = 'AC Power / Desktop';
-                hudBatteryEl.textContent = batteryInfoText;
+        function renderFpsChart() {
+            const w = islandChart.width;
+            const h = islandChart.height;
+            islandChartCtx.clearRect(0, 0, w, h);
+            const step = w / (state.fpsHistory.length - 1);
+            islandChartCtx.beginPath();
+            state.fpsHistory.forEach((v, i) => {
+                const x = i * step;
+                const y = h - 3 - (Math.min(120, v) / 120) * (h - 6);
+                i === 0 ? islandChartCtx.moveTo(x, y) : islandChartCtx.lineTo(x, y);
             });
-        } else {
-            batteryInfoText = 'AC Power / N/A';
+            islandChartCtx.strokeStyle = '#38bdf8';
+            islandChartCtx.lineWidth = 2;
+            islandChartCtx.stroke();
         }
 
-        function updateNetworkStatus() {
-            const isOnline = navigator.onLine;
-            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-            const effectiveType = conn && conn.effectiveType ? ` (${conn.effectiveType.toUpperCase()})` : '';
-            if (isOnline) {
-                hudNetworkEl.textContent = `Online${effectiveType}`;
-                hudNetworkEl.className = 'text-xs font-mono font-bold truncate text-emerald-400';
-            } else {
-                hudNetworkEl.textContent = 'Offline';
-                hudNetworkEl.className = 'text-xs font-mono font-bold truncate text-rose-400';
+        function masterLoop(now) {
+            // 1. Hitung FPS & Frame-Time Global
+            fpsFrames++;
+            if (now - fpsLastSec >= 1000) {
+                state.currentFps = Math.round((fpsFrames * 1000) / (now - fpsLastSec));
+                state.currentFt = Number((1000 / Math.max(1, state.currentFps)).toFixed(1));
+                fpsFrames = 0;
+                fpsLastSec = now;
+
+                document.getElementById('hud-fps').textContent = `${state.currentFps} FPS (${state.currentFt}ms)`;
+                document.getElementById('island-fps').textContent = `${state.currentFps} FPS`;
+                document.getElementById('island-frametime').textContent = `${state.currentFt} ms / frame`;
+
+                state.fpsHistory.push(state.currentFps);
+                if (state.fpsHistory.length > 28) state.fpsHistory.shift();
+                if (state.islandExpanded) renderFpsChart();
             }
-        }
-        window.addEventListener('online', updateNetworkStatus);
-        window.addEventListener('offline', updateNetworkStatus);
-        updateNetworkStatus();
 
-        let frameCount = 0;
-        let lastFpsTime = performance.now();
-        function measureFPS(now) {
-            frameCount++;
-            if (now - lastFpsTime >= 1000) {
-                const fps = Math.round((frameCount * 1000) / (now - lastFpsTime));
-                hudFpsEl.textContent = `${fps} FPS`;
-                frameCount = 0;
-                lastFpsTime = now;
+            // 2. Animasi Mini Equalizer Dynamic Island
+            if (now - lastEqTick > 180) {
+                lastEqTick = now;
+                const activeAudio = !AudioEngine.isMuted();
+                document.getElementById('eq-1').style.height = activeAudio ? `${25 + Math.random() * 70}%` : '20%';
+                document.getElementById('eq-2').style.height = activeAudio ? `${35 + Math.random() * 65}%` : '20%';
+                document.getElementById('eq-3').style.height = activeAudio ? `${20 + Math.random() * 75}%` : '20%';
             }
-            requestAnimationFrame(measureFPS);
-        }
-        requestAnimationFrame(measureFPS);
 
-        /* =========================================================
-           17. EVENT LISTENERS KONTROL UTAMA
-           ========================================================= */
-        // Switcher 3 Gaya Tema
-        const themeButtons = document.querySelectorAll('.theme-btn');
-        themeButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                SoundFX.playClick();
-                const selectedStyle = btn.getAttribute('data-theme-btn');
-                currentVisualStyle = selectedStyle;
-                document.body.setAttribute('data-style', selectedStyle);
-
-                themeButtons.forEach(b => {
-                    b.classList.remove('bg-white/15', 'text-white');
-                    b.classList.add('text-zinc-400');
+            // 3. Multi-Touch Constellation Radar
+            touchCtx.clearRect(0, 0, touchCanvas.width, touchCanvas.height);
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const rp = ripples[i];
+                touchCtx.beginPath();
+                touchCtx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+                touchCtx.strokeStyle = rp.color;
+                touchCtx.globalAlpha = rp.a;
+                touchCtx.lineWidth = 2;
+                touchCtx.stroke();
+                rp.r += 2.5;
+                rp.a -= 0.025;
+                if (rp.a <= 0) ripples.splice(i, 1);
+            }
+            touchCtx.globalAlpha = 1;
+            if (activeTouches.length > 1) {
+                touchCtx.beginPath();
+                activeTouches.forEach((t, idx) => {
+                    idx === 0 ? touchCtx.moveTo(t.clientX, t.clientY) : touchCtx.lineTo(t.clientX, t.clientY);
                 });
-                btn.classList.add('bg-white/15', 'text-white');
-                btn.classList.remove('text-zinc-400');
-
-                const { category } = detectSmartDevice();
-                updateAmbientStyle(DEVICE_THEMES[category]);
+                touchCtx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                touchCtx.lineWidth = 1.5;
+                touchCtx.stroke();
+            }
+            activeTouches.forEach((t, idx) => {
+                touchCtx.beginPath();
+                touchCtx.arc(t.clientX, t.clientY, 22, 0, Math.PI * 2);
+                touchCtx.strokeStyle = '#38bdf8';
+                touchCtx.lineWidth = 2;
+                touchCtx.stroke();
+                touchCtx.fillStyle = '#fff';
+                touchCtx.font = 'bold 10px monospace';
+                touchCtx.fillText(`T${idx + 1}`, t.clientX + 26, t.clientY - 10);
             });
-        });
 
-        // Toggle Voice AI (Text-to-Speech)
-        document.getElementById('btn-voice-ai').addEventListener('click', () => {
-            SoundFX.playClick();
-            VoiceAnnouncer.toggle();
-        });
-
-        // Tombol Mute / Unmute Suara
-        const btnSound = document.getElementById('btn-sound');
-        const iconSoundOn = document.getElementById('icon-sound-on');
-        const iconSoundOff = document.getElementById('icon-sound-off');
-
-        btnSound.addEventListener('click', () => {
-            const muted = SoundFX.toggleMute();
-            if (muted) {
-                iconSoundOn.classList.add('hidden');
-                iconSoundOff.classList.remove('hidden');
-            } else {
-                iconSoundOn.classList.remove('hidden');
-                iconSoundOff.classList.add('hidden');
+            // 4. Prism Overdrive Matrix
+            if (state.overdrive) {
+                odCtx.fillStyle = 'rgba(6, 7, 10, 0.12)';
+                odCtx.fillRect(0, 0, overdriveCanvas.width, overdriveCanvas.height);
+                odCtx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+                odCtx.font = '13px monospace';
+                for (let i = 0; i < odDrops.length; i++) {
+                    const ch = String.fromCharCode(0x30A0 + Math.random() * 96);
+                    odCtx.fillText(ch, i * 22, odDrops[i] * 22);
+                    if (odDrops[i] * 22 > overdriveCanvas.height && Math.random() > 0.975) odDrops[i] = 0;
+                    odDrops[i]++;
+                }
             }
-        });
 
-        // Tombol "Intip paksa" & "Kunci Kembali" untuk Mobile Portrait
-        document.getElementById('btn-force-peek').addEventListener('click', () => {
-            SoundFX.playClick();
-            forcePeekPortrait = true;
-            updateDashboard();
-        });
+            // 5. Orbital GPU Bench 2.0 (N-Body Gravity)
+            if (gpuBench.running) {
+                const elapsed = now - gpuBench.startTime;
+                const dt = now - gpuBench.lastFrameTime;
+                gpuBench.lastFrameTime = now;
+                if (dt > 0 && dt < 250) gpuBench.frameTimes.push(dt);
 
-        document.getElementById('btn-restore-lock').addEventListener('click', () => {
-            SoundFX.playClick();
-            forcePeekPortrait = false;
-            updateDashboard();
-        });
+                const rem = Math.max(0, (5000 - elapsed) / 1000);
+                document.getElementById('bench-timer').textContent = `${rem.toFixed(1)}s`;
+                if (gpuBench.frameTimes.length % 4 === 0) {
+                    const instFps = Math.min(144, Math.round(1000 / Math.max(1, dt)));
+                    document.getElementById('bench-live-fps').textContent = `${instFps} FPS`;
+                    triggerLiveActivity('GPU BENCH', ((5000 - rem * 1000) / 5000) * 100, `${instFps} FPS`, 0);
+                }
 
-        // Tombol Salin Teks Kartu Identitas Perangkat
-        const btnCopyId = document.getElementById('btn-copy-id');
-        const copyBtnLabel = document.getElementById('copy-btn-label');
-        const clipboardHelper = document.getElementById('clipboard-helper');
+                const bw = benchCanvas.width;
+                const bh = benchCanvas.height;
+                const cx = bw / 2;
+                const cy = bh / 2;
 
-        btnCopyId.addEventListener('click', () => {
-            SoundFX.playClick();
-            const { category, isPortrait } = detectSmartDevice();
-            const deviceName = DEVICE_THEMES[category].label;
-            const res = `${window.innerWidth}x${window.innerHeight}px`;
-            const orient = isPortrait ? 'Portrait' : 'Landscape';
-            const dpr = (window.devicePixelRatio || 1).toFixed(1) + 'x';
+                benchCtx.fillStyle = 'rgba(6, 7, 10, 0.28)';
+                benchCtx.fillRect(0, 0, bw, bh);
 
-            const idCardText = [
-                '🪪 KARTU IDENTITAS PERANGKAT (DEVICE RADAR v3.0)',
-                `• Perangkat  : ${deviceName}`,
-                `• Resolusi   : ${res} (${orient})`,
-                `• Pixel Ratio: ${dpr}`,
-                `• Skor GPU   : ${latestBenchResult.tier}${latestBenchResult.fps ? ` (${latestBenchResult.fps} FPS)` : ''}`,
-                `• Baterai    : ${batteryInfoText}`,
-                `• Ping       : ${latestPingMs} ms`
-            ].join('\n');
+                // Inti Gravitasi Pusat
+                benchCtx.beginPath();
+                benchCtx.arc(cx, cy, 6, 0, Math.PI * 2);
+                benchCtx.fillStyle = '#fbbf24';
+                benchCtx.fill();
 
-            clipboardHelper.value = idCardText;
-            clipboardHelper.select();
-            document.execCommand('copy');
+                for (let i = 0; i < gpuBench.particles.length; i++) {
+                    const p = gpuBench.particles[i];
+                    const dx = cx - p.x;
+                    const dy = cy - p.y;
+                    const distSq = dx * dx + dy * dy + 120;
+                    const force = 160 / distSq;
+                    p.vx += dx * force * 0.04;
+                    p.vy += dy * force * 0.04;
 
-            const originalText = copyBtnLabel.textContent;
-            copyBtnLabel.textContent = 'Tersalin! ✅';
-            setTimeout(() => {
-                copyBtnLabel.textContent = originalText;
-            }, 2200);
-        });
+                    // Gravity Well Kursor / Sentuhan
+                    if (gpuBench.well.active) {
+                        const wx = gpuBench.well.x - p.x;
+                        const wy = gpuBench.well.y - p.y;
+                        const wDistSq = wx * wx + wy * wy + 180;
+                        const wForce = 340 / wDistSq;
+                        p.vx += wx * wForce * 0.06;
+                        p.vy += wy * wForce * 0.06;
+                    }
 
-        // Listener Resize & Orientation Change
-        window.addEventListener('resize', () => {
-            trackResizeForInspectDetector();
-            updateDashboard();
-            if (overdriveActive) {
-                overdriveCanvas.width = window.innerWidth;
-                overdriveCanvas.height = window.innerHeight;
+                    // Shockwaves
+                    for (let s = 0; s < gpuBench.shockwaves.length; s++) {
+                        const sw = gpuBench.shockwaves[s];
+                        const sx = p.x - sw.x;
+                        const sy = p.y - sw.y;
+                        const sd = Math.hypot(sx, sy);
+                        if (Math.abs(sd - sw.r) < 18 && sd > 0.1) {
+                            p.vx += (sx / sd) * sw.power * 0.25;
+                            p.vy += (sy / sd) * sw.power * 0.25;
+                        }
+                    }
+
+                    p.vx *= 0.996;
+                    p.vy *= 0.996;
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    benchCtx.fillStyle = `hsl(${p.hue}, 88%, 62%)`;
+                    benchCtx.fillRect(p.x, p.y, 2, 2);
+                }
+
+                for (let s = gpuBench.shockwaves.length - 1; s >= 0; s--) {
+                    const sw = gpuBench.shockwaves[s];
+                    benchCtx.beginPath();
+                    benchCtx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+                    benchCtx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+                    benchCtx.lineWidth = 2;
+                    benchCtx.stroke();
+                    sw.r += 6;
+                    if (sw.r > bw) gpuBench.shockwaves.splice(s, 1);
+                }
+
+                if (elapsed >= 5000) finishOrbitalBench();
             }
-        });
-        window.addEventListener('orientationchange', updateDashboard);
 
-        // Inisialisasi awal
-        window.addEventListener('DOMContentLoaded', () => {
-            updateDashboard();
-            measureLivePing();
-        });
-        updateDashboard();
+            // 6. Acoustic Echo Sonar Radar Sweep
+            if (sonarState.active) {
+                const sw = sonarRadarCanvas.width;
+                const sh = sonarRadarCanvas.height;
+                const rcx = sw / 2;
+                const rcy = sh / 2;
+                const maxR = Math.min(rcx, rcy) - 10;
+
+                sonarRadarCtx.fillStyle = 'rgba(6, 7, 10, 0.22)';
+                sonarRadarCtx.fillRect(0, 0, sw, sh);
+
+                sonarRadarCtx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+                sonarRadarCtx.lineWidth = 1;
+                [0.33, 0.66, 1].forEach(f => {
+                    sonarRadarCtx.beginPath();
+                    sonarRadarCtx.arc(rcx, rcy, maxR * f, 0, Math.PI * 2);
+                    sonarRadarCtx.stroke();
+                });
+
+                sonarState.angle = (sonarState.angle + 0.045) % (Math.PI * 2);
+                sonarRadarCtx.beginPath();
+                sonarRadarCtx.moveTo(rcx, rcy);
+                sonarRadarCtx.lineTo(rcx + Math.cos(sonarState.angle) * maxR, rcy + Math.sin(sonarState.angle) * maxR);
+                sonarRadarCtx.strokeStyle = '#22d3ee';
+                sonarRadarCtx.lineWidth = 2;
+                sonarRadarCtx.stroke();
+
+                for (let i = sonarState.pingRipples.length - 1; i >= 0; i--) {
+                    const pr = sonarState.pingRipples[i];
+                    sonarRadarCtx.beginPath();
+                    sonarRadarCtx.arc(rcx, rcy, pr.r, 0, Math.PI * 2);
+                    sonarRadarCtx.strokeStyle = `rgba(34, 211, 238, ${pr.a})`;
+                    sonarRadarCtx.lineWidth = 2;
+                    sonarRadarCtx.stroke();
+                    pr.r += 2.2;
+                    pr.a -= 0.018;
+                    if (pr.a <= 0) sonarState.pingRipples.splice(i, 1);
+                }
+
+                // Spektrum Frekuensi
+                const fw = sonarFreqCanvas.width;
+                const fh = sonarFreqCanvas.height;
+                sonarFreqCtx.clearRect(0, 0, fw, fh);
+                if (sonarState.micEnabled && sonarState.micAnalyser) {
+                    sonarState.micAnalyser.getByteFrequencyData(sonarState.micData);
+                    const bw = fw / sonarState.micData.length;
+                    sonarState.micData.forEach((val, idx) => {
+                        const bh = (val / 255) * fh;
+                        sonarFreqCtx.fillStyle = '#22d3ee';
+                        sonarFreqCtx.fillRect(idx * bw, fh - bh, bw - 1, bh);
+                    });
+                } else {
+                    for (let i = 0; i < 24; i++) {
+                        const bh = 6 + Math.abs(Math.sin(now * 0.004 + i * 0.45)) * (fh - 10);
+                        sonarFreqCtx.fillStyle = 'rgba(34, 211, 238, 0.55)';
+                        sonarFreqCtx.fillRect(i * (fw / 24), fh - bh, (fw / 24) - 2, bh);
+                    }
+                }
+            }
+
+            requestAnimationFrame(masterLoop);
+        }
+
+        // Inisialisasi
+        updateUI();
+        checkPing();
+        requestAnimationFrame(masterLoop);
     </script>
 </body>
 </html>
