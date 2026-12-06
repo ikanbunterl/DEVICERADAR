@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Device Radar — Deteksi Perangkat Real-Time</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =========================================================
+           BASE & THEME VARIABLES (Glassmorphism, Cyberpunk, Hacker)
+           ========================================================= */
+        :root {
+            --bg-primary: #09090b;
+            --bg-card: rgba(24, 24, 27, 0.72);
+            --border-card: rgba(255, 255, 255, 0.1);
+            --text-main: #fafafa;
+            --text-muted: #a1a1aa;
+            --accent-color: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.25);
+            --font-heading: 'Plus Jakarta Sans', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        /* Gaya 2: Cyberpunk Radar */
+        body[data-style="cyberpunk"] {
+            --bg-primary: #070514;
+            --bg-card: rgba(18, 12, 41, 0.82);
+            --border-card: rgba(236, 72, 153, 0.45);
+            --text-main: #fdf2f8;
+            --text-muted: #f472b6;
+            --accent-color: #ec4899;
+            --accent-glow: rgba(236, 72, 153, 0.35);
+            --font-heading: 'JetBrains Mono', monospace;
+        }
+
+        /* Gaya 3: Retro Hacker Terminal */
+        body[data-style="hacker"] {
+            --bg-primary: #020804;
+            --bg-card: rgba(5, 22, 10, 0.88);
+            --border-card: rgba(34, 197, 94, 0.5);
+            --text-main: #4ade80;
+            --text-muted: #22c55e;
+            --accent-color: #22c55e;
+            --accent-glow: rgba(34, 197, 94, 0.28);
+            --font-heading: 'JetBrains Mono', monospace;
+            --font-body: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            transition: background-color 0.45s ease, color 0.45s ease;
+            overflow-x: hidden;
+        }
+
+        h1, .font-display-dynamic {
+            font-family: var(--font-heading);
+        }
+
+        .glass-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Cyberpunk Grid & Hacker Scanlines Overlay */
+        #bg-pattern {
+            transition: opacity 0.4s ease;
+        }
+        body[data-style="cyberpunk"] #bg-pattern {
+            background-image: 
+                linear-gradient(to right, rgba(236, 72, 153, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(6, 182, 212, 0.08) 1px, transparent 1px);
+            background-size: 36px 36px;
+            opacity: 1;
+        }
+        body[data-style="hacker"] #bg-pattern {
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(34, 197, 94, 0.04) 0px,
+                rgba(34, 197, 94, 0.04) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            opacity: 1;
+        }
+
+        /* Ambient Glow */
+        #ambient-glow {
+            background: radial-gradient(circle at 50% 42%, var(--accent-glow), transparent 65%);
+            transition: background 0.6s ease;
+        }
+
+        /* Animasi Rotasi HP 90 Derajat pada Overlay Mobile Portrait */
+        @keyframes rotatePhone90 {
+            0%, 15% {
+                transform: rotate(0deg);
+            }
+            45%, 70% {
+                transform: rotate(-90deg);
+            }
+            90%, 100% {
+                transform: rotate(0deg);
+            }
+        }
+        .animate-phone-rotate {
+            animation: rotatePhone90 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+        }
+
+        /* Pop-in Animasi saat Perangkat Berganti */
+        @keyframes deviceSwitchPop {
+            0% {
+                opacity: 0.35;
+                transform: translateY(10px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .animate-device-switch {
+            animation: deviceSwitchPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Pulse Radar Ring */
+        @keyframes radarPing {
+            0% { transform: scale(0.95); opacity: 0.6; }
+            100% { transform: scale(1.45); opacity: 0; }
+        }
+        .radar-ring {
+            animation: radarPing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+    </style>
+</head>
+<body data-style="glass" class="antialiased selection:bg-white/20">
+
+    <!-- Background Pattern & Ambient Glow -->
+    <div id="bg-pattern" class="pointer-events-none fixed inset-0 -z-20 opacity-0"></div>
+    <div id="ambient-glow" class="pointer-events-none fixed inset-0 -z-10"></div>
+
+    <!-- =========================================================
+         OVERLAY WAJIB ROTATE HORIZONTAL (KHUSUS MOBILE PORTRAIT)
+         ========================================================= -->
+    <div id="rotate-overlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-6 text-center bg-zinc-950/95 backdrop-blur-xl transition-opacity duration-500">
+        <div class="max-w-sm w-full flex flex-col items-center space-y-6">
+            <!-- Animasi Ikon HP Berputar -->
+            <div class="relative flex items-center justify-center w-28 h-28 rounded-3xl bg-emerald-500/10 border border-emerald-500/30 shadow-[0_0_40px_rgba(16,185,129,0.2)]">
+                <svg class="w-14 h-14 text-emerald-400 animate-phone-rotate" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <rect x="6" y="2" width="12" height="20" rx="2.5" />
+                    <path stroke-linecap="round" d="M11 18h2" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 8l2-2 2 2" opacity="0.7" />
+                </svg>
+            </div>
+
+            <div class="space-y-2.5">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    MOBILE PORTRAIT TERDETEKSI
+                </span>
+                <h2 class="text-2xl font-extrabold tracking-tight text-white leading-snug">
+                    Eits! Khusus Mobile Wajib Rotate Horizontal (Landscape) dulu ya! 🔄
+                </h2>
+                <p class="text-sm text-zinc-400 leading-relaxed">
+                    Putar layar HP kamu ke samping (atau klik ikon <strong class="text-zinc-200">Rotate</strong> di Inspect Element) untuk membuka dashboard utama.
+                </p>
+            </div>
+
+            <!-- Live ukuran saat portrait -->
+            <div class="px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-400">
+                Ukuran saat ini: <span id="overlay-dim" class="text-emerald-400 font-semibold">0 × 0 px</span>
+            </div>
+        </div>
+
+        <!-- Tombol kecil "Intip paksa" di pojok bawah -->
+        <button 
+            id="btn-force-peek" 
+            type="button"
+            class="fixed bottom-5 right-5 px-3.5 py-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-xs font-medium text-zinc-400 hover:text-white transition-all cursor-pointer active:scale-95"
+        >
+            Intip paksa 👀
+        </button>
+    </div>
+
+    <!-- =========================================================
+         DETEKTOR "LAGI INSPECT ELEMENT" TOAST BADGE
+         ========================================================= -->
+    <div id="inspect-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
+        <div class="px-4 py-2.5 rounded-2xl bg-amber-500/95 text-zinc-950 font-bold text-xs sm:text-sm shadow-[0_10px_30px_rgba(245,158,11,0.4)] flex items-center gap-2 border border-amber-300 whitespace-nowrap">
+            <span class="text-base">👀</span>
+            <span id="inspect-toast-text">Ketahuan lagi mainan Inspect Element ya! 👀</span>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         TOP CONTROL BAR (Theme Switcher & Audio Toggle)
+         ========================================================= -->
+    <header class="fixed top-0 inset-x-0 z-30 px-4 py-3 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+        <!-- Brand / Status Radar -->
+        <div class="pointer-events-auto glass-panel px-3.5 py-2 rounded-2xl flex items-center gap-2.5 shadow-sm">
+            <span id="header-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+            <span class="text-xs font-mono font-bold tracking-wider uppercase opacity-90">DEVICE RADAR v2.5</span>
+        </div>
+
+        <!-- Right Controls: Style Switcher & Sound Toggle -->
+        <div class="pointer-events-auto flex items-center gap-2">
+            <!-- 3 Visual Style Switcher -->
+            <div class="glass-panel p-1 rounded-2xl flex items-center gap-1 shadow-sm" role="group" aria-label="Pilih Gaya Tema">
+                <button type="button" data-theme-btn="glass" class="theme-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-white/15 text-white">
+                    Glass
+                </button>
+                <button type="button" data-theme-btn="cyberpunk" class="theme-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-zinc-400 hover:text-white">
+                    Cyberpunk
+                </button>
+                <button type="button" data-theme-btn="hacker" class="theme-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-zinc-400 hover:text-white">
+                    Hacker
+                </button>
+            </div>
+
+            <!-- Sound Effect Toggle (Web Audio API) -->
+            <button 
+                id="btn-sound" 
+                type="button" 
+                aria-label="Toggle Efek Suara"
+                title="Efek Suara Sintesis"
+                class="glass-panel p-2.5 rounded-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer text-zinc-200"
+            >
+                <!-- Sound ON icon -->
+                <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+                </svg>
+                <!-- Sound OFF icon -->
+                <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 text-zinc-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         MAIN CONTENT AREA (Responsive untuk Mobile Landscape, iPad, Laptop)
+         ========================================================= -->
+    <main class="min-h-[100dvh] w-full flex flex-col items-center justify-center px-4 sm:px-8 pt-20 pb-8 max-w-6xl mx-auto">
+        
+        <!-- Banner Peringatan jika user menggunakan mode "Intip paksa" di Mobile Portrait -->
+        <div id="forced-peek-banner" class="hidden mb-4 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-medium items-center gap-2">
+            <span>⚠️ Mode Intip Paksa Aktif (Mobile Portrait)</span>
+            <button id="btn-restore-lock" type="button" class="underline font-bold hover:text-white cursor-pointer">Kunci Kembali</button>
+        </div>
+
+        <!-- Centerpiece Hero Detection -->
+        <section id="hero-card" class="w-full flex flex-col items-center text-center space-y-4 sm:space-y-6">
+            
+            <!-- Animated Device Icon with Radar Ring -->
+            <div class="relative flex items-center justify-center">
+                <div id="icon-radar-ring" class="radar-ring absolute inset-0 rounded-3xl border-2 border-sky-400/50"></div>
+                <div id="device-icon-box" class="relative p-4 sm:p-5 rounded-3xl glass-panel shadow-xl">
+                    <!-- SVG injected via JS -->
+                </div>
+            </div>
+
+            <!-- Main Bold Headline -->
+            <div class="space-y-2 max-w-4xl">
+                <p id="device-subbadge" class="text-xs sm:text-sm font-mono uppercase tracking-widest opacity-75">
+                    SINYAL PERANGKAT TERKUNCI
+                </p>
+                <h1 id="device-headline" class="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.12]">
+                    Mendeteksi perangkat...
+                </h1>
+            </div>
+
+            <!-- Action Buttons: Copy Kartu Identitas & Uji Suara -->
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <button 
+                    id="btn-copy-id" 
+                    type="button"
+                    class="glass-panel hover:scale-[1.03] active:scale-95 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-md cursor-pointer"
+                >
+                    <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
+                    </svg>
+                    <span id="copy-btn-label">Cetak & Salin Kartu Identitas</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             LIVE DEVICE TELEMETRY HUD (Grid Responsif)
+             ========================================================= -->
+        <section aria-label="Live Device Telemetry HUD" class="w-full mt-6 sm:mt-10">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
+                
+                <!-- 1. Resolusi Layar -->
+                <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
+                    <span class="text-[11px] font-mono uppercase opacity-60">Resolusi Layar</span>
+                    <span id="hud-resolution" class="text-sm sm:text-base font-mono font-bold mt-1 truncate">0 × 0 px</span>
+                </div>
+
+                <!-- 2. Orientasi & Rasio -->
+                <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
+                    <span class="text-[11px] font-mono uppercase opacity-60">Orientasi / Rasio</span>
+                    <span id="hud-orientation" class="text-sm sm:text-base font-mono font-bold mt-1 truncate">Landscape (16:9)</span>
+                </div>
+
+                <!-- 3. Pixel Ratio (DPR) & Touch -->
+                <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
+                    <span class="text-[11px] font-mono uppercase opacity-60">DPR & Input</span>
+                    <span id="hud-dpr" class="text-sm sm:text-base font-mono font-bold mt-1 truncate">1.0x • Mouse</span>
+                </div>
+
+                <!-- 4. Status Baterai -->
+                <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
+                    <span class="text-[11px] font-mono uppercase opacity-60">Status Baterai</span>
+                    <span id="hud-battery" class="text-sm sm:text-base font-mono font-bold mt-1 truncate">Mengecek...</span>
+                </div>
+
+                <!-- 5. Status Koneksi -->
+                <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
+                    <span class="text-[11px] font-mono uppercase opacity-60">Koneksi Jaringan</span>
+                    <span id="hud-network" class="text-sm sm:text-base font-mono font-bold mt-1 truncate text-emerald-400">Online</span>
+                </div>
+
+                <!-- 6. Live FPS Counter -->
+                <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
+                    <span class="text-[11px] font-mono uppercase opacity-60">Performa Layar</span>
+                    <span id="hud-fps" class="text-sm sm:text-base font-mono font-bold mt-1 truncate text-sky-400">60 FPS</span>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Hidden textarea for safe clipboard copy -->
+    <textarea id="clipboard-helper" class="sr-only" aria-hidden="true"></textarea>
+
+    <script>
+        /* =========================================================
+           1. WEB AUDIO API SYNTHESIZER (Efek Suara Futuristik)
+           ========================================================= */
+        const SoundFX = (() => {
+            let audioCtx = null;
+            let isMuted = false;
+
+            function initCtx() {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) audioCtx = new AudioContext();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            }
+
+            function playTone(freq, type = 'sine', duration = 0.14, delay = 0, vol = 0.08) {
+                if (isMuted) return;
+                try {
+                    initCtx();
+                    if (!audioCtx) return;
+
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+                    gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + delay + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(audioCtx.currentTime + delay);
+                    osc.stop(audioCtx.currentTime + delay + duration);
+                } catch (e) {
+                    // Abaikan jika browser memblokir autoplay audio sebelum interaksi
+                }
+            }
+
+            return {
+                // Suara saat perangkat berpindah kategori (Mobile <-> iPad <-> Laptop)
+                playDeviceSwitch() {
+                    playTone(523.25, 'triangle', 0.12, 0, 0.07);    // C5
+                    playTone(783.99, 'sine', 0.18, 0.07, 0.08);     // G5
+                },
+                // Suara sukses saat Mobile berhasil rotate ke Horizontal
+                playRotateSuccess() {
+                    playTone(440, 'sine', 0.1, 0, 0.08);
+                    playTone(554.37, 'sine', 0.1, 0.08, 0.08);
+                    playTone(659.25, 'triangle', 0.22, 0.16, 0.09);
+                },
+                // Suara klik halus tombol UI
+                playClick() {
+                    playTone(680, 'sine', 0.06, 0, 0.05);
+                },
+                toggleMute() {
+                    isMuted = !isMuted;
+                    if (!isMuted) this.playClick();
+                    return isMuted;
+                }
+            };
+        })();
+
+        /* =========================================================
+           2. KONFIGURASI PERANGKAT & STATE GLOBAL
+           ========================================================= */
+        const DEVICE_THEMES = {
+            mobile: {
+                key: 'mobile',
+                label: 'MOBILE',
+                headlineHtml: 'Kamu mengakses dari <span class="text-emerald-400">MOBILE</span>',
+                accentHex: '#34d399',
+                glowRgba: 'rgba(16, 185, 129, 0.28)',
+                dotClass: 'bg-emerald-400',
+                ringClass: 'border-emerald-400/50',
+                iconSvg: `
+                    <svg class="w-10 h-10 sm:w-12 sm:h-12 text-emerald-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <rect x="6" y="2" width="12" height="20" rx="3" />
+                        <path stroke-linecap="round" d="M11 18h2" />
+                    </svg>
+                `
+            },
+            tablet: {
+                key: 'tablet',
+                label: 'IPAD / TABLET',
+                headlineHtml: 'Kamu mengakses dari <span class="text-violet-400">IPAD / TABLET</span>',
+                accentHex: '#a78bfa',
+                glowRgba: 'rgba(139, 92, 246, 0.30)',
+                dotClass: 'bg-violet-400',
+                ringClass: 'border-violet-400/50',
+                iconSvg: `
+                    <svg class="w-10 h-10 sm:w-12 sm:h-12 text-violet-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <rect x="4" y="2" width="16" height="20" rx="2.5" />
+                        <path stroke-linecap="round" d="M11 18h2" />
+                    </svg>
+                `
+            },
+            laptop: {
+                key: 'laptop',
+                label: 'LAPTOP / DESKTOP',
+                headlineHtml: 'Kamu mengakses dari <span class="text-sky-400">LAPTOP</span>',
+                accentHex: '#38bdf8',
+                glowRgba: 'rgba(56, 189, 248, 0.28)',
+                dotClass: 'bg-sky-400',
+                ringClass: 'border-sky-400/50',
+                iconSvg: `
+                    <svg class="w-10 h-10 sm:w-12 sm:h-12 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="12" rx="2" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2 19h20" />
+                    </svg>
+                `
+            }
+        };
+
+        let lastDeviceCategory = null;
+        let wasMobilePortraitLocked = false;
+        let forcePeekPortrait = false;
+        let currentVisualStyle = 'glass';
+        let batteryInfoText = 'Tersedia (AC)';
+
+        // DOM Elements
+        const rotateOverlayEl = document.getElementById('rotate-overlay');
+        const overlayDimEl = document.getElementById('overlay-dim');
+        const forcedPeekBannerEl = document.getElementById('forced-peek-banner');
+        const heroCardEl = document.getElementById('hero-card');
+        const deviceHeadlineEl = document.getElementById('device-headline');
+        const deviceSubbadgeEl = document.getElementById('device-subbadge');
+        const deviceIconBoxEl = document.getElementById('device-icon-box');
+        const iconRadarRingEl = document.getElementById('icon-radar-ring');
+        const headerDotEl = document.getElementById('header-dot');
+        const ambientGlowEl = document.getElementById('ambient-glow');
+
+        // HUD Elements
+        const hudResolutionEl = document.getElementById('hud-resolution');
+        const hudOrientationEl = document.getElementById('hud-orientation');
+        const hudDprEl = document.getElementById('hud-dpr');
+        const hudBatteryEl = document.getElementById('hud-battery');
+        const hudNetworkEl = document.getElementById('hud-network');
+        const hudFpsEl = document.getElementById('hud-fps');
+
+        /* =========================================================
+           3. ALGORITMA DETEKSI PERANGKAT CERDAS
+              (Menangani Inspect Element Rotate 390x844 <-> 844x390!)
+           ========================================================= */
+        function detectSmartDevice() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const shortestSide = Math.min(w, h);
+            const longestSide = Math.max(w, h);
+            const isPortrait = h > w;
+
+            const ua = navigator.userAgent || '';
+            const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+            const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
+            // Deteksi iPadOS modern (sering lapor sebagai MacIntel tapi punya multitouch)
+            const isIPadOS = (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isTabletUA = /iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua) || isIPadOS;
+            const isMobileUA = /iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry|Opera Mini|IEMobile/i.test(ua);
+
+            // 1. Jika User-Agent jelas Mobile
+            if (isMobileUA) {
+                return { category: 'mobile', isPortrait, hasTouch };
+            }
+
+            // 2. Jika User-Agent jelas iPad / Tablet
+            if (isTabletUA) {
+                return { category: 'tablet', isPortrait, hasTouch };
+            }
+
+            // 3. Logika cerdas untuk Inspect Element / Responsive Mode:
+            //    Contoh: iPhone 14 Pro (390x844) saat di-rotate jadi 844x390 -> shortestSide = 390 (< 540) dan longestSide <= 960!
+            //    Sehingga tetap terdeteksi sebagai MOBILE (Landscape), bukan laptop!
+            if (shortestSide < 540 && longestSide <= 960) {
+                return { category: 'mobile', isPortrait, hasTouch: hasTouch || isCoarsePointer };
+            }
+
+            // 4. Ukuran Tablet / iPad (misal 768x1024 atau di-rotate 1024x768, atau 820x1180)
+            if (
+                (shortestSide >= 540 && shortestSide <= 850 && longestSide <= 1366) ||
+                (w >= 768 && w <= 1024 && !isMobileUA)
+            ) {
+                return { category: 'tablet', isPortrait, hasTouch: hasTouch || isCoarsePointer };
+            }
+
+            // 5. Selain itu adalah Laptop / Desktop
+            return { category: 'laptop', isPortrait, hasTouch };
+        }
+
+        /* =========================================================
+           4. HELPER RASIO LAYAR & TELEMETRY
+           ========================================================= */
+        function getAspectRatioString(w, h) {
+            const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+            const divisor = gcd(w, h);
+            const rw = Math.round(w / divisor);
+            const rh = Math.round(h / divisor);
+            // Sederhanakan rasio aneh saat resize bebas
+            if (rw > 32 || rh > 32) {
+                return (w / h).toFixed(2) + ':1';
+            }
+            return `${rw}:${rh}`;
+        }
+
+        function updateAmbientStyle(themeObj) {
+            if (currentVisualStyle === 'glass') {
+                ambientGlowEl.style.background = `radial-gradient(circle at 50% 42%, ${themeObj.glowRgba}, transparent 65%)`;
+            } else {
+                ambientGlowEl.style.background = `radial-gradient(circle at 50% 42%, var(--accent-glow), transparent 65%)`;
+            }
+        }
+
+        /* =========================================================
+           5. FUNGSI UTAMA RENDER UI REAL-TIME
+           ========================================================= */
+        function updateDashboard() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const { category, isPortrait, hasTouch } = detectSmartDevice();
+            const themeObj = DEVICE_THEMES[category];
+            const orientationText = isPortrait ? 'Portrait' : 'Landscape';
+
+            // --- A. Logika Wajib Rotate Horizontal Khusus Mobile ---
+            const shouldLockMobilePortrait = (category === 'mobile' && isPortrait && !forcePeekPortrait);
+
+            if (shouldLockMobilePortrait) {
+                rotateOverlayEl.classList.remove('hidden');
+                rotateOverlayEl.classList.add('flex');
+                overlayDimEl.textContent = `${w} × ${h} px (Portrait)`;
+                wasMobilePortraitLocked = true;
+            } else {
+                rotateOverlayEl.classList.add('hidden');
+                rotateOverlayEl.classList.remove('flex');
+
+                // Jika baru saja berhasil memutar HP dari Portrait ke Landscape
+                if (wasMobilePortraitLocked && category === 'mobile' && !isPortrait) {
+                    SoundFX.playRotateSuccess();
+                    wasMobilePortraitLocked = false;
+                }
+            }
+
+            // Tampilkan banner pengingat jika user mengaktifkan "Intip paksa"
+            if (category === 'mobile' && isPortrait && forcePeekPortrait) {
+                forcedPeekBannerEl.classList.remove('hidden');
+                forcedPeekBannerEl.classList.add('inline-flex');
+            } else {
+                forcedPeekBannerEl.classList.add('hidden');
+                forcedPeekBannerEl.classList.remove('inline-flex');
+            }
+
+            // --- B. Update Headline & Ikon jika Kategori Perangkat Berubah ---
+            const stateSignature = `${category}-${orientationText}`;
+            if (stateSignature !== lastDeviceCategory) {
+                const prevCat = lastDeviceCategory ? lastDeviceCategory.split('-')[0] : null;
+                lastDeviceCategory = stateSignature;
+
+                // Mainkan efek suara halus saat berpindah kategori perangkat
+                if (prevCat && prevCat !== category) {
+                    SoundFX.playDeviceSwitch();
+                }
+
+                // Teks utama dengan keterangan orientasi khusus mobile/tablet
+                if (category === 'mobile') {
+                    deviceHeadlineEl.innerHTML = `Kamu mengakses dari <span class="text-emerald-400">MOBILE</span> <span class="block sm:inline text-2xl sm:text-4xl md:text-5xl opacity-85">(${orientationText})</span>`;
+                    deviceSubbadgeEl.textContent = isPortrait ? 'MODE MOBILE PORTRAIT' : 'MODE MOBILE LANDSCAPE • OPTIMAL';
+                } else if (category === 'tablet') {
+                    deviceHeadlineEl.innerHTML = `Kamu mengakses dari <span class="text-violet-400">IPAD / TABLET</span>`;
+                    deviceSubbadgeEl.textContent = `MODE TABLET • ${orientationText.toUpperCase()}`;
+                } else {
+                    deviceHeadlineEl.innerHTML = `Kamu mengakses dari <span class="text-sky-400">LAPTOP</span>`;
+                    deviceSubbadgeEl.textContent = 'MODE DESKTOP / WORKSTATION';
+                }
+
+                deviceIconBoxEl.innerHTML = themeObj.iconSvg;
+                headerDotEl.className = `w-2.5 h-2.5 rounded-full animate-pulse ${themeObj.dotClass}`;
+                iconRadarRingEl.className = `radar-ring absolute inset-0 rounded-3xl border-2 ${themeObj.ringClass}`;
+
+                // Animasi pop-in
+                heroCardEl.classList.remove('animate-device-switch');
+                void heroCardEl.offsetWidth;
+                heroCardEl.classList.add('animate-device-switch');
+            }
+
+            updateAmbientStyle(themeObj);
+
+            // --- C. Update Live Telemetry HUD ---
+            const dpr = (window.devicePixelRatio || 1).toFixed(1);
+            const ratioStr = getAspectRatioString(w, h);
+            const inputType = hasTouch ? 'Touch' : 'Mouse/Trackpad';
+
+            hudResolutionEl.textContent = `${w} × ${h} px`;
+            hudOrientationEl.textContent = `${orientationText} (${ratioStr})`;
+            hudDprEl.textContent = `${dpr}x • ${inputType}`;
+            hudBatteryEl.textContent = batteryInfoText;
+        }
+
+        /* =========================================================
+           6. DETEKTOR "LAGI INSPECT ELEMENT" 👀
+           ========================================================= */
+        const inspectToastEl = document.getElementById('inspect-toast');
+        const inspectToastTextEl = document.getElementById('inspect-toast-text');
+        let resizeTimestamps = [];
+        let toastHideTimer = null;
+
+        const FUNNY_INSPECT_QUOTES = [
+            'Ketahuan lagi mainan Inspect Element ya! 👀',
+            'Wih, lagi ngetes responsif website nih? 😎',
+            'Tarik terus layarnya bang, kuat kok! 💪👀',
+            'Mode Developer terdeteksi! Mantap jiwa 🛠️'
+        ];
+
+        function trackResizeForInspectDetector() {
+            const now = Date.now();
+            resizeTimestamps.push(now);
+            // Simpan riwayat resize dalam 2.2 detik terakhir
+            resizeTimestamps = resizeTimestamps.filter(t => now - t < 2200);
+
+            // Jika terjadi >= 6 kali perubahan ukuran dalam 2.2 detik (ciri khas drag/toggle Inspect Element)
+            if (resizeTimestamps.length >= 6) {
+                resizeTimestamps = []; // reset agar tidak spam berlebihan
+                const randomQuote = FUNNY_INSPECT_QUOTES[Math.floor(Math.random() * FUNNY_INSPECT_QUOTES.length)];
+                inspectToastTextEl.textContent = randomQuote;
+
+                inspectToastEl.classList.remove('opacity-0', '-translate-y-4');
+                inspectToastEl.classList.add('opacity-100', 'translate-y-0');
+
+                clearTimeout(toastHideTimer);
+                toastHideTimer = setTimeout(() => {
+                    inspectToastEl.classList.add('opacity-0', '-translate-y-4');
+                    inspectToastEl.classList.remove('opacity-100', 'translate-y-0');
+                }, 3200);
+            }
+        }
+
+        /* =========================================================
+           7. TELEMETRY TAMBAHAN: BATTERY API, NETWORK & LIVE FPS
+           ========================================================= */
+        // Battery API
+        if ('getBattery' in navigator) {
+            navigator.getBattery().then(battery => {
+                const updateBattery = () => {
+                    const level = Math.round(battery.level * 100);
+                    const charging = battery.charging ? '⚡ Charging' : '🔋 Baterai';
+                    batteryInfoText = `${level}% (${charging})`;
+                    hudBatteryEl.textContent = batteryInfoText;
+                };
+                updateBattery();
+                battery.addEventListener('levelchange', updateBattery);
+                battery.addEventListener('chargingchange', updateBattery);
+            }).catch(() => {
+                batteryInfoText = 'AC Power / Desktop';
+                hudBatteryEl.textContent = batteryInfoText;
+            });
+        } else {
+            batteryInfoText = 'AC Power / N/A';
+        }
+
+        // Network Status
+        function updateNetworkStatus() {
+            const isOnline = navigator.onLine;
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            const effectiveType = conn && conn.effectiveType ? ` (${conn.effectiveType.toUpperCase()})` : '';
+            if (isOnline) {
+                hudNetworkEl.textContent = `Online${effectiveType}`;
+                hudNetworkEl.className = 'text-sm sm:text-base font-mono font-bold mt-1 truncate text-emerald-400';
+            } else {
+                hudNetworkEl.textContent = 'Offline';
+                hudNetworkEl.className = 'text-sm sm:text-base font-mono font-bold mt-1 truncate text-rose-400';
+            }
+        }
+        window.addEventListener('online', updateNetworkStatus);
+        window.addEventListener('offline', updateNetworkStatus);
+        updateNetworkStatus();
+
+        // Live FPS Counter
+        let frameCount = 0;
+        let lastFpsTime = performance.now();
+        function measureFPS(now) {
+            frameCount++;
+            if (now - lastFpsTime >= 1000) {
+                const fps = Math.round((frameCount * 1000) / (now - lastFpsTime));
+                hudFpsEl.textContent = `${fps} FPS`;
+                frameCount = 0;
+                lastFpsTime = now;
+            }
+            requestAnimationFrame(measureFPS);
+        }
+        requestAnimationFrame(measureFPS);
+
+        /* =========================================================
+           8. EVENT LISTENERS (Theme, Sound, Copy ID, Intip Paksa)
+           ========================================================= */
+        // Switcher 3 Gaya Tema (Glass, Cyberpunk, Hacker)
+        const themeButtons = document.querySelectorAll('.theme-btn');
+        themeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                SoundFX.playClick();
+                const selectedStyle = btn.getAttribute('data-theme-btn');
+                currentVisualStyle = selectedStyle;
+                document.body.setAttribute('data-style', selectedStyle);
+
+                themeButtons.forEach(b => {
+                    b.classList.remove('bg-white/15', 'text-white');
+                    b.classList.add('text-zinc-400');
+                });
+                btn.classList.add('bg-white/15', 'text-white');
+                btn.classList.remove('text-zinc-400');
+
+                const { category } = detectSmartDevice();
+                updateAmbientStyle(DEVICE_THEMES[category]);
+            });
+        });
+
+        // Tombol Mute / Unmute Suara
+        const btnSound = document.getElementById('btn-sound');
+        const iconSoundOn = document.getElementById('icon-sound-on');
+        const iconSoundOff = document.getElementById('icon-sound-off');
+
+        btnSound.addEventListener('click', () => {
+            const muted = SoundFX.toggleMute();
+            if (muted) {
+                iconSoundOn.classList.add('hidden');
+                iconSoundOff.classList.remove('hidden');
+            } else {
+                iconSoundOn.classList.remove('hidden');
+                iconSoundOff.classList.add('hidden');
+            }
+        });
+
+        // Tombol "Intip paksa" & "Kunci Kembali" untuk Mobile Portrait
+        document.getElementById('btn-force-peek').addEventListener('click', () => {
+            SoundFX.playClick();
+            forcePeekPortrait = true;
+            updateDashboard();
+        });
+
+        document.getElementById('btn-restore-lock').addEventListener('click', () => {
+            SoundFX.playClick();
+            forcePeekPortrait = false;
+            updateDashboard();
+        });
+
+        // Tombol Cetak & Salin Kartu Identitas Perangkat
+        const btnCopyId = document.getElementById('btn-copy-id');
+        const copyBtnLabel = document.getElementById('copy-btn-label');
+        const clipboardHelper = document.getElementById('clipboard-helper');
+
+        btnCopyId.addEventListener('click', () => {
+            SoundFX.playClick();
+            const { category, isPortrait } = detectSmartDevice();
+            const deviceName = DEVICE_THEMES[category].label;
+            const res = `${window.innerWidth}x${window.innerHeight}px`;
+            const orient = isPortrait ? 'Portrait' : 'Landscape';
+            const dpr = (window.devicePixelRatio || 1).toFixed(1) + 'x';
+
+            const idCardText = [
+                '🪪 KARTU IDENTITAS PERANGKAT',
+                `• Perangkat  : ${deviceName}`,
+                `• Resolusi   : ${res} (${orient})`,
+                `• Pixel Ratio: ${dpr}`,
+                `• Baterai    : ${batteryInfoText}`,
+                `• Tema Radar : ${currentVisualStyle.toUpperCase()}`
+            ].join('\n');
+
+            clipboardHelper.value = idCardText;
+            clipboardHelper.select();
+            document.execCommand('copy');
+
+            const originalText = copyBtnLabel.textContent;
+            copyBtnLabel.textContent = 'Tersalin ke Clipboard! ✅';
+            setTimeout(() => {
+                copyBtnLabel.textContent = originalText;
+            }, 2200);
+        });
+
+        // Listener Resize & Orientation Change
+        window.addEventListener('resize', () => {
+            trackResizeForInspectDetector();
+            updateDashboard();
+        });
+        window.addEventListener('orientationchange', updateDashboard);
+
+        // Inisialisasi awal saat halaman selesai dimuat
+        window.addEventListener('DOMContentLoaded', updateDashboard);
+        updateDashboard();
+    </script>
+</body>
+</html>
