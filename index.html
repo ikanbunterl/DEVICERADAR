@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Device Radar — Deteksi Perangkat Real-Time</title>
+    <title>Device Radar v3.0 — Deteksi & Diagnostik Perangkat Real-Time</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
     
     <script>
         tailwind.config = {
@@ -33,7 +33,7 @@
         :root {
             --bg-primary: #09090b;
             --bg-card: rgba(24, 24, 27, 0.72);
-            --border-card: rgba(255, 255, 255, 0.1);
+            --border-card: rgba(255, 255, 255, 0.12);
             --text-main: #fafafa;
             --text-muted: #a1a1aa;
             --accent-color: #38bdf8;
@@ -45,7 +45,7 @@
         /* Gaya 2: Cyberpunk Radar */
         body[data-style="cyberpunk"] {
             --bg-primary: #070514;
-            --bg-card: rgba(18, 12, 41, 0.82);
+            --bg-card: rgba(18, 12, 41, 0.84);
             --border-card: rgba(236, 72, 153, 0.45);
             --text-main: #fdf2f8;
             --text-muted: #f472b6;
@@ -57,8 +57,8 @@
         /* Gaya 3: Retro Hacker Terminal */
         body[data-style="hacker"] {
             --bg-primary: #020804;
-            --bg-card: rgba(5, 22, 10, 0.88);
-            --border-card: rgba(34, 197, 94, 0.5);
+            --bg-card: rgba(5, 22, 10, 0.9);
+            --border-card: rgba(34, 197, 94, 0.55);
             --text-main: #4ade80;
             --text-muted: #22c55e;
             --accent-color: #22c55e;
@@ -73,6 +73,8 @@
             font-family: var(--font-body);
             transition: background-color 0.45s ease, color 0.45s ease;
             overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         h1, .font-display-dynamic {
@@ -84,7 +86,7 @@
             border: 1px solid var(--border-card);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
         }
 
         /* Cyberpunk Grid & Hacker Scanlines Overlay */
@@ -115,17 +117,26 @@
             transition: background 0.6s ease;
         }
 
+        /* 2. KARTU 3D HOLOGRAPHIC PARALLAX & SHINE */
+        .tilt-perspective {
+            perspective: 1100px;
+        }
+        #hero-tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+            will-change: transform;
+        }
+        #holo-glare {
+            background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255, 255, 255, 0.22) 0%, rgba(56, 189, 248, 0.08) 35%, transparent 70%);
+            mix-blend-mode: screen;
+            transition: opacity 0.3s ease;
+        }
+
         /* Animasi Rotasi HP 90 Derajat pada Overlay Mobile Portrait */
         @keyframes rotatePhone90 {
-            0%, 15% {
-                transform: rotate(0deg);
-            }
-            45%, 70% {
-                transform: rotate(-90deg);
-            }
-            90%, 100% {
-                transform: rotate(0deg);
-            }
+            0%, 15% { transform: rotate(0deg); }
+            45%, 70% { transform: rotate(-90deg); }
+            90%, 100% { transform: rotate(0deg); }
         }
         .animate-phone-rotate {
             animation: rotatePhone90 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
@@ -133,14 +144,8 @@
 
         /* Pop-in Animasi saat Perangkat Berganti */
         @keyframes deviceSwitchPop {
-            0% {
-                opacity: 0.35;
-                transform: translateY(10px) scale(0.97);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            0% { opacity: 0.35; transform: translateY(10px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
         }
         .animate-device-switch {
             animation: deviceSwitchPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -148,26 +153,57 @@
 
         /* Pulse Radar Ring */
         @keyframes radarPing {
-            0% { transform: scale(0.95); opacity: 0.6; }
-            100% { transform: scale(1.45); opacity: 0; }
+            0% { transform: scale(0.95); opacity: 0.65; }
+            100% { transform: scale(1.48); opacity: 0; }
         }
         .radar-ring {
             animation: radarPing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
         }
+
+        /* Overdrive Secret Mode Glow */
+        body.overdrive-active {
+            box-shadow: inset 0 0 60px rgba(236, 72, 153, 0.22);
+        }
+
+        /* Custom subtle scrollbar untuk modal */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
     </style>
 </head>
 <body data-style="glass" class="antialiased selection:bg-white/20">
 
-    <!-- Background Pattern & Ambient Glow -->
-    <div id="bg-pattern" class="pointer-events-none fixed inset-0 -z-20 opacity-0"></div>
-    <div id="ambient-glow" class="pointer-events-none fixed inset-0 -z-10"></div>
+    <!-- Background Pattern, Ambient Glow & Secret Overdrive Canvas -->
+    <div id="bg-pattern" class="pointer-events-none fixed inset-0 -z-30 opacity-0"></div>
+    <div id="ambient-glow" class="pointer-events-none fixed inset-0 -z-20"></div>
+    <canvas id="overdrive-canvas" class="pointer-events-none fixed inset-0 -z-10 hidden"></canvas>
+
+    <!-- 4. MULTI-TOUCH & CURSOR RADAR VISUALIZER CANVAS -->
+    <canvas id="touch-radar-canvas" class="pointer-events-none fixed inset-0 z-40"></canvas>
+
+    <!-- =========================================================
+         10A. DYNAMIC ISLAND / NOTCH SIMULATOR OVERLAY
+         ========================================================= -->
+    <div id="dynamic-island-wrap" class="fixed top-1.5 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-auto">
+        <div id="dynamic-island-pill" class="group bg-black border border-zinc-800/90 text-white rounded-full px-4 py-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.85)] flex items-center gap-3 transition-all duration-300 hover:px-6 hover:py-2.5 cursor-pointer">
+            <!-- Lensa Kamera Simulasi -->
+            <span class="w-3 h-3 rounded-full bg-zinc-900 border border-indigo-500/40 flex items-center justify-center">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-400/70"></span>
+            </span>
+            <span id="island-status-text" class="text-[11px] font-mono font-bold tracking-wide text-emerald-400">
+                RADAR AKTIF
+            </span>
+            <span id="island-touch-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-white/10 text-zinc-300">
+                0 Jari
+            </span>
+        </div>
+    </div>
 
     <!-- =========================================================
          OVERLAY WAJIB ROTATE HORIZONTAL (KHUSUS MOBILE PORTRAIT)
          ========================================================= -->
     <div id="rotate-overlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-6 text-center bg-zinc-950/95 backdrop-blur-xl transition-opacity duration-500">
         <div class="max-w-sm w-full flex flex-col items-center space-y-6">
-            <!-- Animasi Ikon HP Berputar -->
             <div class="relative flex items-center justify-center w-28 h-28 rounded-3xl bg-emerald-500/10 border border-emerald-500/30 shadow-[0_0_40px_rgba(16,185,129,0.2)]">
                 <svg class="w-14 h-14 text-emerald-400 animate-phone-rotate" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <rect x="6" y="2" width="12" height="20" rx="2.5" />
@@ -188,13 +224,11 @@
                 </p>
             </div>
 
-            <!-- Live ukuran saat portrait -->
             <div class="px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-400">
                 Ukuran saat ini: <span id="overlay-dim" class="text-emerald-400 font-semibold">0 × 0 px</span>
             </div>
         </div>
 
-        <!-- Tombol kecil "Intip paksa" di pojok bawah -->
         <button 
             id="btn-force-peek" 
             type="button"
@@ -205,9 +239,9 @@
     </div>
 
     <!-- =========================================================
-         DETEKTOR "LAGI INSPECT ELEMENT" TOAST BADGE
+         DETEKTOR "LAGI INSPECT ELEMENT" & NOTIFIKASI TOAST
          ========================================================= -->
-    <div id="inspect-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
+    <div id="inspect-toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
         <div class="px-4 py-2.5 rounded-2xl bg-amber-500/95 text-zinc-950 font-bold text-xs sm:text-sm shadow-[0_10px_30px_rgba(245,158,11,0.4)] flex items-center gap-2 border border-amber-300 whitespace-nowrap">
             <span class="text-base">👀</span>
             <span id="inspect-toast-text">Ketahuan lagi mainan Inspect Element ya! 👀</span>
@@ -215,136 +249,252 @@
     </div>
 
     <!-- =========================================================
-         TOP CONTROL BAR (Theme Switcher & Audio Toggle)
+         TOP CONTROL BAR + 1. INTERACTIVE BREAKPOINT RULER
          ========================================================= -->
-    <header class="fixed top-0 inset-x-0 z-30 px-4 py-3 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
-        <!-- Brand / Status Radar -->
-        <div class="pointer-events-auto glass-panel px-3.5 py-2 rounded-2xl flex items-center gap-2.5 shadow-sm">
-            <span id="header-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
-            <span class="text-xs font-mono font-bold tracking-wider uppercase opacity-90">DEVICE RADAR v2.5</span>
+    <header class="fixed top-0 inset-x-0 z-30 pointer-events-none">
+        <!-- 1. Interactive Breakpoint Ruler (Penggaris Resolusi Real-Time) -->
+        <div class="w-full bg-zinc-950/85 backdrop-blur-md border-b border-white/10 px-3 py-1.5 pointer-events-auto">
+            <div class="max-w-7xl mx-auto flex items-center gap-3">
+                <span class="text-[10px] font-mono font-bold text-zinc-400 uppercase hidden sm:inline">Ruler</span>
+                <!-- Track Penggaris Zona Mobile / Tablet / Laptop -->
+                <div class="relative flex-1 h-4 rounded-full bg-zinc-900/90 border border-white/10 overflow-hidden flex text-[9px] font-mono font-bold tracking-wider">
+                    <!-- Zona Mobile: 0 - 768px (40% skala visual) -->
+                    <div style="width: 40%;" class="h-full bg-emerald-500/20 border-r border-emerald-400/50 flex items-center justify-center text-emerald-300 truncate px-1">
+                        MOBILE (&lt;768px)
+                    </div>
+                    <!-- Zona Tablet: 768 - 1024px (25% skala visual) -->
+                    <div style="width: 25%;" class="h-full bg-violet-500/20 border-r border-violet-400/50 flex items-center justify-center text-violet-300 truncate px-1">
+                        IPAD (768–1024)
+                    </div>
+                    <!-- Zona Laptop: >1024px (35% skala visual) -->
+                    <div style="width: 35%;" class="h-full bg-sky-500/20 flex items-center justify-center text-sky-300 truncate px-1">
+                        LAPTOP (&gt;1024px)
+                    </div>
+                    <!-- Jarum Indikator Bergerak -->
+                    <div id="ruler-needle" class="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_10px_#fff] transition-all duration-150" style="left: 50%;"></div>
+                </div>
+                <span id="ruler-px-label" class="text-[11px] font-mono font-extrabold text-white min-w-[64px] text-right">
+                    1280px
+                </span>
+            </div>
         </div>
 
-        <!-- Right Controls: Style Switcher & Sound Toggle -->
-        <div class="pointer-events-auto flex items-center gap-2">
-            <!-- 3 Visual Style Switcher -->
-            <div class="glass-panel p-1 rounded-2xl flex items-center gap-1 shadow-sm" role="group" aria-label="Pilih Gaya Tema">
-                <button type="button" data-theme-btn="glass" class="theme-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-white/15 text-white">
-                    Glass
-                </button>
-                <button type="button" data-theme-btn="cyberpunk" class="theme-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-zinc-400 hover:text-white">
-                    Cyberpunk
-                </button>
-                <button type="button" data-theme-btn="hacker" class="theme-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-zinc-400 hover:text-white">
-                    Hacker
-                </button>
+        <!-- Bar Kontrol Utama -->
+        <div class="px-4 py-2.5 sm:px-6 flex flex-wrap items-center justify-between gap-2 max-w-7xl mx-auto">
+            <!-- Brand / Status Radar & Multi-Touch Counter -->
+            <div class="pointer-events-auto flex items-center gap-2">
+                <div class="glass-panel px-3 py-1.5 rounded-2xl flex items-center gap-2 shadow-sm">
+                    <span id="header-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+                    <span class="text-xs font-mono font-bold tracking-wider uppercase opacity-90">DEVICE RADAR v3.0</span>
+                </div>
+                <!-- Indikator Jari / Sentuhan Aktif -->
+                <div id="touch-counter-pill" class="glass-panel px-2.5 py-1.5 rounded-2xl hidden sm:flex items-center gap-1.5 text-[11px] font-mono">
+                    <span class="text-sky-400">👆</span>
+                    <span id="active-touches-text">0 Sentuhan</span>
+                </div>
             </div>
 
-            <!-- Sound Effect Toggle (Web Audio API) -->
-            <button 
-                id="btn-sound" 
-                type="button" 
-                aria-label="Toggle Efek Suara"
-                title="Efek Suara Sintesis"
-                class="glass-panel p-2.5 rounded-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer text-zinc-200"
-            >
-                <!-- Sound ON icon -->
-                <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
-                </svg>
-                <!-- Sound OFF icon -->
-                <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 text-zinc-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
-                </svg>
-            </button>
+            <!-- Right Controls: Style Switcher, Voice AI Toggle, Notch Simulator & Sound Toggle -->
+            <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+                <!-- 3 Visual Style Switcher -->
+                <div class="glass-panel p-1 rounded-2xl flex items-center gap-0.5 shadow-sm" role="group" aria-label="Pilih Gaya Tema">
+                    <button type="button" data-theme-btn="glass" class="theme-btn px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer bg-white/15 text-white">
+                        Glass
+                    </button>
+                    <button type="button" data-theme-btn="cyberpunk" class="theme-btn px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer text-zinc-400 hover:text-white">
+                        Cyberpunk
+                    </button>
+                    <button type="button" data-theme-btn="hacker" class="theme-btn px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer text-zinc-400 hover:text-white">
+                        Hacker
+                    </button>
+                </div>
+
+                <!-- 5. Voice Announcer (Suara AI) Toggle -->
+                <button 
+                    id="btn-voice-ai" 
+                    type="button" 
+                    title="Suara AI Otomatis (Text-to-Speech)"
+                    class="glass-panel px-2.5 py-1.5 rounded-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
+                >
+                    <span id="voice-ai-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+                    <span class="hidden md:inline">Suara AI</span>
+                    <span class="md:hidden">🗣️</span>
+                </button>
+
+                <!-- 10A. Dynamic Island / Notch Simulator Toggle -->
+                <button 
+                    id="btn-toggle-island" 
+                    type="button" 
+                    title="Simulasi Dynamic Island / Notch"
+                    class="glass-panel px-2.5 py-1.5 rounded-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer text-xs font-semibold"
+                >
+                    🏝️ <span class="hidden lg:inline">Notch</span>
+                </button>
+
+                <!-- Sound Effect Toggle (Web Audio API) -->
+                <button 
+                    id="btn-sound" 
+                    type="button" 
+                    aria-label="Toggle Efek Suara"
+                    title="Efek Suara Sintesis"
+                    class="glass-panel p-2 rounded-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer text-zinc-200"
+                >
+                    <svg id="icon-sound-on" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+                    </svg>
+                    <svg id="icon-sound-off" class="w-4 h-4 text-zinc-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+                    </svg>
+                </button>
+            </div>
         </div>
     </header>
 
     <!-- =========================================================
          MAIN CONTENT AREA (Responsive untuk Mobile Landscape, iPad, Laptop)
          ========================================================= -->
-    <main class="min-h-[100dvh] w-full flex flex-col items-center justify-center px-4 sm:px-8 pt-20 pb-8 max-w-6xl mx-auto">
+    <main class="min-h-[100dvh] w-full flex flex-col items-center justify-center px-4 sm:px-8 pt-24 pb-10 max-w-6xl mx-auto">
         
         <!-- Banner Peringatan jika user menggunakan mode "Intip paksa" di Mobile Portrait -->
-        <div id="forced-peek-banner" class="hidden mb-4 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-medium items-center gap-2">
+        <div id="forced-peek-banner" class="hidden mb-3 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-medium items-center gap-2">
             <span>⚠️ Mode Intip Paksa Aktif (Mobile Portrait)</span>
             <button id="btn-restore-lock" type="button" class="underline font-bold hover:text-white cursor-pointer">Kunci Kembali</button>
         </div>
 
-        <!-- Centerpiece Hero Detection -->
-        <section id="hero-card" class="w-full flex flex-col items-center text-center space-y-4 sm:space-y-6">
-            
-            <!-- Animated Device Icon with Radar Ring -->
-            <div class="relative flex items-center justify-center">
-                <div id="icon-radar-ring" class="radar-ring absolute inset-0 rounded-3xl border-2 border-sky-400/50"></div>
-                <div id="device-icon-box" class="relative p-4 sm:p-5 rounded-3xl glass-panel shadow-xl">
-                    <!-- SVG injected via JS -->
+        <!-- 2. KARTU 3D HOLOGRAPHIC PARALLAX & GYROSCOPE TILT -->
+        <div class="tilt-perspective w-full flex justify-center">
+            <section id="hero-tilt-card" class="relative w-full max-w-4xl glass-panel rounded-3xl p-6 sm:p-10 flex flex-col items-center text-center space-y-4 sm:space-y-5 shadow-2xl overflow-hidden">
+                <!-- Kilauan Cahaya Holografik -->
+                <div id="holo-glare" class="pointer-events-none absolute inset-0 opacity-0"></div>
+
+                <!-- Badge Tier / Overdrive Status jika aktif -->
+                <div id="benchmark-badge-pill" class="hidden px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/20 border border-amber-400/40 text-amber-300">
+                    🏆 Skor GPU: Belum Diuji
                 </div>
-            </div>
 
-            <!-- Main Bold Headline -->
-            <div class="space-y-2 max-w-4xl">
-                <p id="device-subbadge" class="text-xs sm:text-sm font-mono uppercase tracking-widest opacity-75">
-                    SINYAL PERANGKAT TERKUNCI
-                </p>
-                <h1 id="device-headline" class="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.12]">
-                    Mendeteksi perangkat...
-                </h1>
-            </div>
+                <!-- Animated Device Icon with Radar Ring (Klik 5x cepat untuk Easter Egg!) -->
+                <div class="relative flex items-center justify-center">
+                    <div id="icon-radar-ring" class="radar-ring absolute inset-0 rounded-3xl border-2 border-sky-400/50"></div>
+                    <button 
+                        id="device-icon-box" 
+                        type="button"
+                        title="Klik 5x cepat untuk kejutan rahasia!"
+                        class="relative p-4 sm:p-5 rounded-3xl glass-panel shadow-xl cursor-pointer active:scale-90 transition-transform"
+                    >
+                        <!-- SVG injected via JS -->
+                    </button>
+                </div>
 
-            <!-- Action Buttons: Copy Kartu Identitas & Uji Suara -->
-            <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
-                <button 
-                    id="btn-copy-id" 
-                    type="button"
-                    class="glass-panel hover:scale-[1.03] active:scale-95 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-md cursor-pointer"
-                >
-                    <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
-                    </svg>
-                    <span id="copy-btn-label">Cetak & Salin Kartu Identitas</span>
-                </button>
-            </div>
-        </section>
+                <!-- Main Bold Headline -->
+                <div class="space-y-1.5 max-w-3xl relative z-10">
+                    <p id="device-subbadge" class="text-xs sm:text-sm font-mono uppercase tracking-widest opacity-75">
+                        SINYAL PERANGKAT TERKUNCI
+                    </p>
+                    <h1 id="device-headline" class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.12]">
+                        Mendeteksi perangkat...
+                    </h1>
+                </div>
+
+                <!-- DOCK TOMBOL FITUR INTERAKTIF (Rapi, Responsif, Mudah Dijangkau) -->
+                <div class="relative z-10 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 pt-2">
+                    <!-- 3. GPU & FPS Stress Benchmark Test -->
+                    <button 
+                        id="btn-gpu-bench" 
+                        type="button"
+                        class="glass-panel hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 border-amber-400/30 hover:border-amber-400/70 cursor-pointer"
+                    >
+                        <span>🚀</span>
+                        <span>Uji Performa GPU</span>
+                    </button>
+
+                    <!-- 6. Hardware X-Ray / Deep Fingerprint Modal -->
+                    <button 
+                        id="btn-xray-modal" 
+                        type="button"
+                        class="glass-panel hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 border-violet-400/30 hover:border-violet-400/70 cursor-pointer"
+                    >
+                        <span>🩻</span>
+                        <span>X-Ray Hardware</span>
+                    </button>
+
+                    <!-- 7. Screen Dead-Pixel & Color Calibration Tester -->
+                    <button 
+                        id="btn-screen-test" 
+                        type="button"
+                        class="glass-panel hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 border-emerald-400/30 hover:border-emerald-400/70 cursor-pointer"
+                    >
+                        <span>🎨</span>
+                        <span>Cek Layar</span>
+                    </button>
+
+                    <!-- 9. Downloadable Flex Card (Export ke PNG) -->
+                    <button 
+                        id="btn-export-png" 
+                        type="button"
+                        class="glass-panel hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 border-sky-400/30 hover:border-sky-400/70 cursor-pointer"
+                    >
+                        <span>🖼️</span>
+                        <span>Simpan Gambar PNG</span>
+                    </button>
+
+                    <!-- Salin Teks Kartu Identitas -->
+                    <button 
+                        id="btn-copy-id" 
+                        type="button"
+                        class="glass-panel hover:scale-[1.03] active:scale-95 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                    >
+                        <span>📋</span>
+                        <span id="copy-btn-label">Salin Teks ID</span>
+                    </button>
+                </div>
+            </section>
+        </div>
 
         <!-- =========================================================
-             LIVE DEVICE TELEMETRY HUD (Grid Responsif)
+             LIVE DEVICE TELEMETRY HUD + 8. LIVE PING & NETWORK SPARKLINE
              ========================================================= -->
-        <section aria-label="Live Device Telemetry HUD" class="w-full mt-6 sm:mt-10">
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
+        <section aria-label="Live Device Telemetry HUD" class="w-full mt-5 sm:mt-8">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
                 
                 <!-- 1. Resolusi Layar -->
                 <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
-                    <span class="text-[11px] font-mono uppercase opacity-60">Resolusi Layar</span>
+                    <span class="text-[10px] font-mono uppercase opacity-60">Resolusi Layar</span>
                     <span id="hud-resolution" class="text-sm sm:text-base font-mono font-bold mt-1 truncate">0 × 0 px</span>
                 </div>
 
                 <!-- 2. Orientasi & Rasio -->
                 <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
-                    <span class="text-[11px] font-mono uppercase opacity-60">Orientasi / Rasio</span>
+                    <span class="text-[10px] font-mono uppercase opacity-60">Orientasi / Rasio</span>
                     <span id="hud-orientation" class="text-sm sm:text-base font-mono font-bold mt-1 truncate">Landscape (16:9)</span>
                 </div>
 
                 <!-- 3. Pixel Ratio (DPR) & Touch -->
                 <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
-                    <span class="text-[11px] font-mono uppercase opacity-60">DPR & Input</span>
+                    <span class="text-[10px] font-mono uppercase opacity-60">DPR & Input</span>
                     <span id="hud-dpr" class="text-sm sm:text-base font-mono font-bold mt-1 truncate">1.0x • Mouse</span>
                 </div>
 
                 <!-- 4. Status Baterai -->
                 <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
-                    <span class="text-[11px] font-mono uppercase opacity-60">Status Baterai</span>
+                    <span class="text-[10px] font-mono uppercase opacity-60">Status Baterai</span>
                     <span id="hud-battery" class="text-sm sm:text-base font-mono font-bold mt-1 truncate">Mengecek...</span>
                 </div>
 
-                <!-- 5. Status Koneksi -->
+                <!-- 5. 8. Live Ping & Network Sparkline -->
                 <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
-                    <span class="text-[11px] font-mono uppercase opacity-60">Koneksi Jaringan</span>
-                    <span id="hud-network" class="text-sm sm:text-base font-mono font-bold mt-1 truncate text-emerald-400">Online</span>
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[10px] font-mono uppercase opacity-60">Ping & Sinyal</span>
+                        <span id="hud-ping-ms" class="text-[11px] font-mono font-bold text-emerald-400">-- ms</span>
+                    </div>
+                    <div class="mt-1 flex items-center justify-between gap-2">
+                        <span id="hud-network" class="text-xs font-mono font-bold truncate text-emerald-400">Online</span>
+                        <canvas id="ping-sparkline" width="72" height="22" class="shrink-0"></canvas>
+                    </div>
                 </div>
 
                 <!-- 6. Live FPS Counter -->
                 <div class="glass-panel p-3.5 rounded-2xl flex flex-col justify-between">
-                    <span class="text-[11px] font-mono uppercase opacity-60">Performa Layar</span>
+                    <span class="text-[10px] font-mono uppercase opacity-60">Performa Layar</span>
                     <span id="hud-fps" class="text-sm sm:text-base font-mono font-bold mt-1 truncate text-sky-400">60 FPS</span>
                 </div>
 
@@ -352,6 +502,105 @@
         </section>
 
     </main>
+
+    <!-- =========================================================
+         3. MODAL / OVERLAY GPU & FPS STRESS BENCHMARK TEST
+         ========================================================= -->
+    <div id="gpu-bench-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-lg">
+        <div class="glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 space-y-4 relative overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] font-mono uppercase text-amber-400 font-bold">GPU PARTICLE STRESS TEST</span>
+                    <h3 class="text-xl font-extrabold">Uji Ketangguhan Grafis</h3>
+                </div>
+                <button id="btn-close-bench" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">
+                    Tutup ✕
+                </button>
+            </div>
+
+            <!-- Canvas Simulasi 650 Partikel Bercahaya -->
+            <div class="relative w-full h-52 rounded-2xl bg-zinc-950 border border-white/10 overflow-hidden">
+                <canvas id="bench-canvas" class="w-full h-full block"></canvas>
+                <!-- HUD di dalam canvas benchmark -->
+                <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 border border-white/10 text-xs font-mono">
+                    FPS: <span id="bench-live-fps" class="text-emerald-400 font-bold">60</span>
+                </div>
+                <div class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 border border-white/10 text-xs font-mono">
+                    Waktu: <span id="bench-timer" class="text-amber-400 font-bold">3.0s</span>
+                </div>
+            </div>
+
+            <!-- Hasil Benchmark & Gelar Perangkat -->
+            <div id="bench-result-box" class="p-4 rounded-2xl bg-white/5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <p class="text-xs font-mono opacity-70">STATUS / GELAR PERANGKAT</p>
+                    <p id="bench-tier-title" class="text-lg font-extrabold text-amber-300">Menjalankan simulasi 650 partikel...</p>
+                    <p id="bench-tier-desc" class="text-xs opacity-75 mt-0.5">Tahan sebentar, radar sedang menghitung frame rate rata-rata.</p>
+                </div>
+                <button id="btn-rerun-bench" type="button" class="hidden shrink-0 px-4 py-2 rounded-xl bg-amber-500 text-zinc-950 font-bold text-xs hover:bg-amber-400 cursor-pointer">
+                    Ulangi Tes 🔄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         6. MODAL HARDWARE X-RAY / DEEP FINGERPRINT
+         ========================================================= -->
+    <div id="xray-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-lg">
+        <div class="glass-panel w-full max-w-xl rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl max-h-[88dvh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <div>
+                    <span class="text-[11px] font-mono uppercase text-violet-400 font-bold">DEEP HARDWARE FINGERPRINT</span>
+                    <h3 class="text-xl font-extrabold">🩻 X-Ray Spesifikasi Perangkat</h3>
+                </div>
+                <button id="btn-close-xray" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">
+                    Tutup ✕
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left font-mono">
+                <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                    <span class="text-[10px] uppercase opacity-60">CPU Logical Cores</span>
+                    <p id="xray-cores" class="text-sm font-bold text-sky-400 mt-1">Mendeteksi...</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                    <span class="text-[10px] uppercase opacity-60">Perkiraan RAM (Device Memory)</span>
+                    <p id="xray-ram" class="text-sm font-bold text-emerald-400 mt-1">Mendeteksi...</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 sm:col-span-2">
+                    <span class="text-[10px] uppercase opacity-60">Kartu Grafis / GPU Renderer (WebGL)</span>
+                    <p id="xray-gpu" class="text-xs sm:text-sm font-bold text-amber-300 mt-1 break-words">Mendeteksi...</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                    <span class="text-[10px] uppercase opacity-60">Kedalaman Warna & Gamut</span>
+                    <p id="xray-color" class="text-sm font-bold text-pink-400 mt-1">24-bit • sRGB</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                    <span class="text-[10px] uppercase opacity-60">Platform & Bahasa</span>
+                    <p id="xray-platform" class="text-sm font-bold text-violet-300 mt-1 truncate">Unknown</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 sm:col-span-2">
+                    <span class="text-[10px] uppercase opacity-60">User-Agent String</span>
+                    <p id="xray-ua" class="text-[11px] opacity-80 mt-1 break-all leading-relaxed">...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         7. SCREEN DEAD-PIXEL & COLOR CALIBRATION TESTER (FULLSCREEN)
+         ========================================================= -->
+    <div id="screen-tester-overlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-between p-6 cursor-pointer select-none" style="background-color: #ef4444;">
+        <div id="screen-test-hud" class="px-4 py-2 rounded-2xl bg-black/70 text-white backdrop-blur-md border border-white/20 text-xs font-mono flex items-center gap-3">
+            <span id="screen-color-name" class="font-bold">MERAH MURNI (#EF4444)</span>
+            <span class="opacity-70">• Klik/Tap layar untuk ganti warna</span>
+        </div>
+
+        <button id="btn-exit-screen-test" type="button" class="px-5 py-2.5 rounded-2xl bg-black/80 hover:bg-black text-white border border-white/25 text-xs font-bold shadow-xl cursor-pointer">
+            Keluar Cek Layar ✕
+        </button>
+    </div>
 
     <!-- Hidden textarea for safe clipboard copy -->
     <textarea id="clipboard-helper" class="sr-only" aria-hidden="true"></textarea>
@@ -394,24 +643,25 @@
 
                     osc.start(audioCtx.currentTime + delay);
                     osc.stop(audioCtx.currentTime + delay + duration);
-                } catch (e) {
-                    // Abaikan jika browser memblokir autoplay audio sebelum interaksi
-                }
+                } catch (e) {}
             }
 
             return {
-                // Suara saat perangkat berpindah kategori (Mobile <-> iPad <-> Laptop)
                 playDeviceSwitch() {
-                    playTone(523.25, 'triangle', 0.12, 0, 0.07);    // C5
-                    playTone(783.99, 'sine', 0.18, 0.07, 0.08);     // G5
+                    playTone(523.25, 'triangle', 0.12, 0, 0.07);
+                    playTone(783.99, 'sine', 0.18, 0.07, 0.08);
                 },
-                // Suara sukses saat Mobile berhasil rotate ke Horizontal
                 playRotateSuccess() {
                     playTone(440, 'sine', 0.1, 0, 0.08);
                     playTone(554.37, 'sine', 0.1, 0.08, 0.08);
                     playTone(659.25, 'triangle', 0.22, 0.16, 0.09);
                 },
-                // Suara klik halus tombol UI
+                playOverdriveActivate() {
+                    playTone(330, 'sawtooth', 0.12, 0, 0.08);
+                    playTone(440, 'sawtooth', 0.12, 0.08, 0.08);
+                    playTone(660, 'sawtooth', 0.12, 0.16, 0.08);
+                    playTone(880, 'triangle', 0.35, 0.24, 0.1);
+                },
                 playClick() {
                     playTone(680, 'sine', 0.06, 0, 0.05);
                 },
@@ -424,19 +674,57 @@
         })();
 
         /* =========================================================
-           2. KONFIGURASI PERANGKAT & STATE GLOBAL
+           2. VOICE ANNOUNCER (FITUR #5 - WEB SPEECH API)
+           ========================================================= */
+        const VoiceAnnouncer = (() => {
+            let enabled = false;
+
+            function speak(text) {
+                if (!enabled || !('speechSynthesis' in window)) return;
+                try {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(text);
+                    utter.lang = 'id-ID';
+                    utter.rate = 1.05;
+                    utter.pitch = 1.02;
+                    window.speechSynthesis.speak(utter);
+                } catch (e) {}
+            }
+
+            function toggle() {
+                enabled = !enabled;
+                const dot = document.getElementById('voice-ai-dot');
+                if (enabled) {
+                    dot.classList.remove('bg-zinc-500');
+                    dot.classList.add('bg-emerald-400', 'animate-ping');
+                    const { category, isPortrait } = detectSmartDevice();
+                    const orient = isPortrait ? 'vertikal' : 'horizontal';
+                    const name = category === 'mobile' ? 'HP Mobile' : category === 'tablet' ? 'iPad atau Tablet' : 'Laptop';
+                    speak(`Suara AI aktif. Kamu sedang mengakses dari ${name} mode ${orient}.`);
+                } else {
+                    dot.classList.add('bg-zinc-500');
+                    dot.classList.remove('bg-emerald-400', 'animate-ping');
+                    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                }
+                return enabled;
+            }
+
+            return { speak, toggle, isEnabled: () => enabled };
+        })();
+
+        /* =========================================================
+           3. KONFIGURASI PERANGKAT & STATE GLOBAL
            ========================================================= */
         const DEVICE_THEMES = {
             mobile: {
                 key: 'mobile',
                 label: 'MOBILE',
-                headlineHtml: 'Kamu mengakses dari <span class="text-emerald-400">MOBILE</span>',
                 accentHex: '#34d399',
                 glowRgba: 'rgba(16, 185, 129, 0.28)',
                 dotClass: 'bg-emerald-400',
                 ringClass: 'border-emerald-400/50',
                 iconSvg: `
-                    <svg class="w-10 h-10 sm:w-12 sm:h-12 text-emerald-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <svg class="w-10 h-10 sm:w-12 sm:h-12 text-emerald-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <rect x="6" y="2" width="12" height="20" rx="3" />
                         <path stroke-linecap="round" d="M11 18h2" />
                     </svg>
@@ -445,13 +733,12 @@
             tablet: {
                 key: 'tablet',
                 label: 'IPAD / TABLET',
-                headlineHtml: 'Kamu mengakses dari <span class="text-violet-400">IPAD / TABLET</span>',
                 accentHex: '#a78bfa',
                 glowRgba: 'rgba(139, 92, 246, 0.30)',
                 dotClass: 'bg-violet-400',
                 ringClass: 'border-violet-400/50',
                 iconSvg: `
-                    <svg class="w-10 h-10 sm:w-12 sm:h-12 text-violet-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <svg class="w-10 h-10 sm:w-12 sm:h-12 text-violet-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <rect x="4" y="2" width="16" height="20" rx="2.5" />
                         <path stroke-linecap="round" d="M11 18h2" />
                     </svg>
@@ -460,13 +747,12 @@
             laptop: {
                 key: 'laptop',
                 label: 'LAPTOP / DESKTOP',
-                headlineHtml: 'Kamu mengakses dari <span class="text-sky-400">LAPTOP</span>',
                 accentHex: '#38bdf8',
                 glowRgba: 'rgba(56, 189, 248, 0.28)',
                 dotClass: 'bg-sky-400',
                 ringClass: 'border-sky-400/50',
                 iconSvg: `
-                    <svg class="w-10 h-10 sm:w-12 sm:h-12 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <svg class="w-10 h-10 sm:w-12 sm:h-12 text-sky-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <rect x="3" y="4" width="18" height="12" rx="2" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2 19h20" />
                     </svg>
@@ -479,18 +765,22 @@
         let forcePeekPortrait = false;
         let currentVisualStyle = 'glass';
         let batteryInfoText = 'Tersedia (AC)';
+        let latestBenchResult = { fps: null, tier: 'Belum Diuji' };
+        let latestPingMs = 24;
 
         // DOM Elements
         const rotateOverlayEl = document.getElementById('rotate-overlay');
         const overlayDimEl = document.getElementById('overlay-dim');
         const forcedPeekBannerEl = document.getElementById('forced-peek-banner');
-        const heroCardEl = document.getElementById('hero-card');
+        const heroTiltCardEl = document.getElementById('hero-tilt-card');
         const deviceHeadlineEl = document.getElementById('device-headline');
         const deviceSubbadgeEl = document.getElementById('device-subbadge');
         const deviceIconBoxEl = document.getElementById('device-icon-box');
         const iconRadarRingEl = document.getElementById('icon-radar-ring');
         const headerDotEl = document.getElementById('header-dot');
         const ambientGlowEl = document.getElementById('ambient-glow');
+        const rulerNeedleEl = document.getElementById('ruler-needle');
+        const rulerPxLabelEl = document.getElementById('ruler-px-label');
 
         // HUD Elements
         const hudResolutionEl = document.getElementById('hud-resolution');
@@ -501,8 +791,7 @@
         const hudFpsEl = document.getElementById('hud-fps');
 
         /* =========================================================
-           3. ALGORITMA DETEKSI PERANGKAT CERDAS
-              (Menangani Inspect Element Rotate 390x844 <-> 844x390!)
+           4. ALGORITMA DETEKSI PERANGKAT CERDAS
            ========================================================= */
         function detectSmartDevice() {
             const w = window.innerWidth;
@@ -515,29 +804,19 @@
             const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
             const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
-            // Deteksi iPadOS modern (sering lapor sebagai MacIntel tapi punya multitouch)
             const isIPadOS = (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
             const isTabletUA = /iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua) || isIPadOS;
             const isMobileUA = /iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry|Opera Mini|IEMobile/i.test(ua);
 
-            // 1. Jika User-Agent jelas Mobile
-            if (isMobileUA) {
-                return { category: 'mobile', isPortrait, hasTouch };
-            }
+            if (isMobileUA) return { category: 'mobile', isPortrait, hasTouch };
+            if (isTabletUA) return { category: 'tablet', isPortrait, hasTouch };
 
-            // 2. Jika User-Agent jelas iPad / Tablet
-            if (isTabletUA) {
-                return { category: 'tablet', isPortrait, hasTouch };
-            }
-
-            // 3. Logika cerdas untuk Inspect Element / Responsive Mode:
-            //    Contoh: iPhone 14 Pro (390x844) saat di-rotate jadi 844x390 -> shortestSide = 390 (< 540) dan longestSide <= 960!
-            //    Sehingga tetap terdeteksi sebagai MOBILE (Landscape), bukan laptop!
+            // Inspect Element Mobile (misal 390x844 maupun saat di-rotate 844x390)
             if (shortestSide < 540 && longestSide <= 960) {
                 return { category: 'mobile', isPortrait, hasTouch: hasTouch || isCoarsePointer };
             }
 
-            // 4. Ukuran Tablet / iPad (misal 768x1024 atau di-rotate 1024x768, atau 820x1180)
+            // Tablet / iPad (768x1024 atau 1024x768)
             if (
                 (shortestSide >= 540 && shortestSide <= 850 && longestSide <= 1366) ||
                 (w >= 768 && w <= 1024 && !isMobileUA)
@@ -545,22 +824,15 @@
                 return { category: 'tablet', isPortrait, hasTouch: hasTouch || isCoarsePointer };
             }
 
-            // 5. Selain itu adalah Laptop / Desktop
             return { category: 'laptop', isPortrait, hasTouch };
         }
 
-        /* =========================================================
-           4. HELPER RASIO LAYAR & TELEMETRY
-           ========================================================= */
         function getAspectRatioString(w, h) {
             const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
             const divisor = gcd(w, h);
             const rw = Math.round(w / divisor);
             const rh = Math.round(h / divisor);
-            // Sederhanakan rasio aneh saat resize bebas
-            if (rw > 32 || rh > 32) {
-                return (w / h).toFixed(2) + ':1';
-            }
+            if (rw > 32 || rh > 32) return (w / h).toFixed(2) + ':1';
             return `${rw}:${rh}`;
         }
 
@@ -573,7 +845,24 @@
         }
 
         /* =========================================================
-           5. FUNGSI UTAMA RENDER UI REAL-TIME
+           5. UPDATE INTERACTIVE BREAKPOINT RULER (FITUR #1)
+           ========================================================= */
+        function updateBreakpointRuler(w) {
+            rulerPxLabelEl.textContent = `${w}px`;
+            let percent = 0;
+            if (w <= 768) {
+                percent = (w / 768) * 40;
+            } else if (w <= 1024) {
+                percent = 40 + ((w - 768) / (1024 - 768)) * 25;
+            } else {
+                const extra = Math.min(w - 1024, 900);
+                percent = 65 + (extra / 900) * 34.5;
+            }
+            rulerNeedleEl.style.left = `${Math.max(0.5, Math.min(99.2, percent))}%`;
+        }
+
+        /* =========================================================
+           6. FUNGSI UTAMA RENDER UI REAL-TIME
            ========================================================= */
         function updateDashboard() {
             const w = window.innerWidth;
@@ -582,7 +871,10 @@
             const themeObj = DEVICE_THEMES[category];
             const orientationText = isPortrait ? 'Portrait' : 'Landscape';
 
-            // --- A. Logika Wajib Rotate Horizontal Khusus Mobile ---
+            // Update Penggaris Breakpoint
+            updateBreakpointRuler(w);
+
+            // Logika Wajib Rotate Horizontal Khusus Mobile
             const shouldLockMobilePortrait = (category === 'mobile' && isPortrait && !forcePeekPortrait);
 
             if (shouldLockMobilePortrait) {
@@ -594,14 +886,13 @@
                 rotateOverlayEl.classList.add('hidden');
                 rotateOverlayEl.classList.remove('flex');
 
-                // Jika baru saja berhasil memutar HP dari Portrait ke Landscape
                 if (wasMobilePortraitLocked && category === 'mobile' && !isPortrait) {
                     SoundFX.playRotateSuccess();
+                    VoiceAnnouncer.speak('Mantap! Layar HP berhasil diputar ke mode horizontal.');
                     wasMobilePortraitLocked = false;
                 }
             }
 
-            // Tampilkan banner pengingat jika user mengaktifkan "Intip paksa"
             if (category === 'mobile' && isPortrait && forcePeekPortrait) {
                 forcedPeekBannerEl.classList.remove('hidden');
                 forcedPeekBannerEl.classList.add('inline-flex');
@@ -610,20 +901,20 @@
                 forcedPeekBannerEl.classList.remove('inline-flex');
             }
 
-            // --- B. Update Headline & Ikon jika Kategori Perangkat Berubah ---
+            // Update Headline & Ikon jika Kategori / Orientasi Berubah
             const stateSignature = `${category}-${orientationText}`;
             if (stateSignature !== lastDeviceCategory) {
                 const prevCat = lastDeviceCategory ? lastDeviceCategory.split('-')[0] : null;
                 lastDeviceCategory = stateSignature;
 
-                // Mainkan efek suara halus saat berpindah kategori perangkat
                 if (prevCat && prevCat !== category) {
                     SoundFX.playDeviceSwitch();
+                    const spokenName = category === 'mobile' ? 'HP Mobile' : category === 'tablet' ? 'iPad atau Tablet' : 'Laptop';
+                    VoiceAnnouncer.speak(`Perangkat berubah menjadi ${spokenName}`);
                 }
 
-                // Teks utama dengan keterangan orientasi khusus mobile/tablet
                 if (category === 'mobile') {
-                    deviceHeadlineEl.innerHTML = `Kamu mengakses dari <span class="text-emerald-400">MOBILE</span> <span class="block sm:inline text-2xl sm:text-4xl md:text-5xl opacity-85">(${orientationText})</span>`;
+                    deviceHeadlineEl.innerHTML = `Kamu mengakses dari <span class="text-emerald-400">MOBILE</span> <span class="block sm:inline text-2xl sm:text-4xl opacity-85">(${orientationText})</span>`;
                     deviceSubbadgeEl.textContent = isPortrait ? 'MODE MOBILE PORTRAIT' : 'MODE MOBILE LANDSCAPE • OPTIMAL';
                 } else if (category === 'tablet') {
                     deviceHeadlineEl.innerHTML = `Kamu mengakses dari <span class="text-violet-400">IPAD / TABLET</span>`;
@@ -637,18 +928,20 @@
                 headerDotEl.className = `w-2.5 h-2.5 rounded-full animate-pulse ${themeObj.dotClass}`;
                 iconRadarRingEl.className = `radar-ring absolute inset-0 rounded-3xl border-2 ${themeObj.ringClass}`;
 
-                // Animasi pop-in
-                heroCardEl.classList.remove('animate-device-switch');
-                void heroCardEl.offsetWidth;
-                heroCardEl.classList.add('animate-device-switch');
+                // Update teks Dynamic Island bila aktif
+                document.getElementById('island-status-text').textContent = `${themeObj.label} • ${w}×${h}`;
+
+                heroTiltCardEl.classList.remove('animate-device-switch');
+                void heroTiltCardEl.offsetWidth;
+                heroTiltCardEl.classList.add('animate-device-switch');
             }
 
             updateAmbientStyle(themeObj);
 
-            // --- C. Update Live Telemetry HUD ---
+            // Update Live Telemetry HUD
             const dpr = (window.devicePixelRatio || 1).toFixed(1);
             const ratioStr = getAspectRatioString(w, h);
-            const inputType = hasTouch ? 'Touch' : 'Mouse/Trackpad';
+            const inputType = hasTouch ? 'Touch' : 'Mouse';
 
             hudResolutionEl.textContent = `${w} × ${h} px`;
             hudOrientationEl.textContent = `${orientationText} (${ratioStr})`;
@@ -657,12 +950,557 @@
         }
 
         /* =========================================================
-           6. DETEKTOR "LAGI INSPECT ELEMENT" 👀
+           7. KARTU 3D HOLOGRAPHIC PARALLAX & GYROSCOPE (FITUR #2)
+           ========================================================= */
+        const holoGlareEl = document.getElementById('holo-glare');
+
+        function applyCardTilt(normX, normY) {
+            // normX & normY dalam rentang -1 hingga 1
+            const maxDeg = 10;
+            const rotateY = normX * maxDeg;
+            const rotateX = -normY * maxDeg;
+
+            heroTiltCardEl.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+            holoGlareEl.style.opacity = '1';
+            holoGlareEl.style.setProperty('--glare-x', `${((normX + 1) * 50).toFixed(1)}%`);
+            holoGlareEl.style.setProperty('--glare-y', `${((normY + 1) * 50).toFixed(1)}%`);
+        }
+
+        function resetCardTilt() {
+            heroTiltCardEl.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            holoGlareEl.style.opacity = '0';
+        }
+
+        heroTiltCardEl.addEventListener('mousemove', (e) => {
+            const rect = heroTiltCardEl.getBoundingClientRect();
+            const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            const normY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+            applyCardTilt(normX, normY);
+        });
+
+        heroTiltCardEl.addEventListener('mouseleave', resetCardTilt);
+
+        // Sensor Gyroscope untuk HP / iPad
+        window.addEventListener('deviceorientation', (e) => {
+            if (e.gamma === null || e.beta === null) return;
+            const normX = Math.max(-1, Math.min(1, e.gamma / 30));
+            const normY = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
+            applyCardTilt(normX, normY);
+        });
+
+        /* =========================================================
+           8. MULTI-TOUCH & CURSOR RADAR VISUALIZER (FITUR #4)
+           ========================================================= */
+        const touchCanvas = document.getElementById('touch-radar-canvas');
+        const touchCtx = touchCanvas.getContext('2d');
+        const activeTouchesTextEl = document.getElementById('active-touches-text');
+        const islandTouchBadgeEl = document.getElementById('island-touch-badge');
+        let ripples = [];
+        let activeTouches = [];
+
+        function resizeTouchCanvas() {
+            touchCanvas.width = window.innerWidth;
+            touchCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeTouchCanvas);
+        resizeTouchCanvas();
+
+        function spawnRipple(x, y, color = '#38bdf8') {
+            ripples.push({ x, y, radius: 6, alpha: 0.9, color });
+        }
+
+        window.addEventListener('mousedown', (e) => {
+            const { category } = detectSmartDevice();
+            spawnRipple(e.clientX, e.clientY, DEVICE_THEMES[category].accentHex);
+            activeTouchesTextEl.textContent = '1 Klik Aktif';
+            setTimeout(() => {
+                if (activeTouches.length === 0) activeTouchesTextEl.textContent = '0 Sentuhan';
+            }, 400);
+        });
+
+        function handleTouchEvents(e) {
+            activeTouches = Array.from(e.touches);
+            const count = activeTouches.length;
+            activeTouchesTextEl.textContent = `${count} Jari Aktif`;
+            islandTouchBadgeEl.textContent = `${count} Jari`;
+
+            const { category } = detectSmartDevice();
+            const color = DEVICE_THEMES[category].accentHex;
+            activeTouches.forEach(t => {
+                if (Math.random() < 0.45) spawnRipple(t.clientX, t.clientY, color);
+            });
+        }
+
+        window.addEventListener('touchstart', (e) => {
+            const { category } = detectSmartDevice();
+            const color = DEVICE_THEMES[category].accentHex;
+            Array.from(e.changedTouches).forEach(t => spawnRipple(t.clientX, t.clientY, color));
+            handleTouchEvents(e);
+        }, { passive: true });
+        window.addEventListener('touchmove', handleTouchEvents, { passive: true });
+        window.addEventListener('touchend', handleTouchEvents, { passive: true });
+
+        function renderTouchRadarLoop() {
+            touchCtx.clearRect(0, 0, touchCanvas.width, touchCanvas.height);
+
+            // Gambar riak gelombang
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const r = ripples[i];
+                touchCtx.beginPath();
+                touchCtx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+                touchCtx.strokeStyle = r.color;
+                touchCtx.globalAlpha = r.alpha;
+                touchCtx.lineWidth = 2;
+                touchCtx.stroke();
+
+                r.radius += 2.6;
+                r.alpha -= 0.025;
+                if (r.alpha <= 0) ripples.splice(i, 1);
+            }
+
+            // Gambar titik koordinat jari multi-touch aktif
+            touchCtx.globalAlpha = 1;
+            activeTouches.forEach((t, idx) => {
+                touchCtx.beginPath();
+                touchCtx.arc(t.clientX, t.clientY, 24, 0, Math.PI * 2);
+                touchCtx.strokeStyle = '#34d399';
+                touchCtx.lineWidth = 2.5;
+                touchCtx.stroke();
+
+                touchCtx.fillStyle = '#ffffff';
+                touchCtx.font = 'bold 11px JetBrains Mono, monospace';
+                touchCtx.fillText(`F${idx + 1} (${Math.round(t.clientX)},${Math.round(t.clientY)})`, t.clientX + 28, t.clientY - 12);
+            });
+
+            requestAnimationFrame(renderTouchRadarLoop);
+        }
+        requestAnimationFrame(renderTouchRadarLoop);
+
+        /* =========================================================
+           9. GPU & FPS STRESS BENCHMARK TEST (FITUR #3)
+           ========================================================= */
+        const gpuBenchModal = document.getElementById('gpu-bench-modal');
+        const benchCanvas = document.getElementById('bench-canvas');
+        const benchCtx = benchCanvas.getContext('2d');
+        const benchLiveFpsEl = document.getElementById('bench-live-fps');
+        const benchTimerEl = document.getElementById('bench-timer');
+        const benchTierTitleEl = document.getElementById('bench-tier-title');
+        const benchTierDescEl = document.getElementById('bench-tier-desc');
+        const btnRerunBench = document.getElementById('btn-rerun-bench');
+        const benchmarkBadgePill = document.getElementById('benchmark-badge-pill');
+
+        let benchAnimId = null;
+
+        function startGpuBenchmark() {
+            SoundFX.playClick();
+            gpuBenchModal.classList.remove('hidden');
+            gpuBenchModal.classList.add('flex');
+            btnRerunBench.classList.add('hidden');
+            benchTierTitleEl.textContent = 'Menjalankan simulasi 650 partikel...';
+            benchTierDescEl.textContent = 'Radar sedang mengukur stabilitas rendering grafis perangkatmu.';
+
+            benchCanvas.width = benchCanvas.clientWidth || 440;
+            benchCanvas.height = benchCanvas.clientHeight || 208;
+
+            // Buat 650 partikel berkecepatan tinggi
+            const particles = Array.from({ length: 650 }, () => ({
+                x: benchCanvas.width / 2,
+                y: benchCanvas.height / 2,
+                vx: (Math.random() - 0.5) * 9,
+                vy: (Math.random() - 0.5) * 9,
+                size: Math.random() * 3.5 + 1.5,
+                hue: Math.floor(Math.random() * 360)
+            }));
+
+            const durationMs = 3000;
+            const startTime = performance.now();
+            let lastFrame = startTime;
+            let totalFrames = 0;
+
+            cancelAnimationFrame(benchAnimId);
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const remaining = Math.max(0, (durationMs - elapsed) / 1000);
+                benchTimerEl.textContent = `${remaining.toFixed(1)}s`;
+
+                totalFrames++;
+                const instantFps = Math.min(144, Math.round(1000 / Math.max(1, now - lastFrame)));
+                lastFrame = now;
+                if (totalFrames % 5 === 0) benchLiveFpsEl.textContent = instantFps;
+
+                benchCtx.fillStyle = 'rgba(9, 9, 11, 0.25)';
+                benchCtx.fillRect(0, 0, benchCanvas.width, benchCanvas.height);
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > benchCanvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > benchCanvas.height) p.vy *= -1;
+                    p.hue = (p.hue + 2) % 360;
+
+                    benchCtx.fillStyle = `hsl(${p.hue}, 90%, 60%)`;
+                    benchCtx.fillRect(p.x, p.y, p.size, p.size);
+                }
+
+                if (elapsed < durationMs) {
+                    benchAnimId = requestAnimationFrame(step);
+                } else {
+                    const avgFps = Math.round((totalFrames * 1000) / durationMs);
+                    let tier = '🥔 Kentang Tangguh';
+                    let desc = `Rata-rata ${avgFps} FPS — Tetap semangat, yang penting jalan!`;
+
+                    if (avgFps >= 55) {
+                        tier = '🚀 Monster Flagship';
+                        desc = `Rata-rata ${avgFps} FPS — Performa grafis super mulus tanpa nge-lag!`;
+                    } else if (avgFps >= 35) {
+                        tier = '⚡ Daily Driver Solid';
+                        desc = `Rata-rata ${avgFps} FPS — Performa seimbang dan nyaman dipakai harian.`;
+                    }
+
+                    benchLiveFpsEl.textContent = avgFps;
+                    benchTierTitleEl.textContent = `${tier} (${avgFps} FPS)`;
+                    benchTierDescEl.textContent = desc;
+                    btnRerunBench.classList.remove('hidden');
+
+                    latestBenchResult = { fps: avgFps, tier };
+                    benchmarkBadgePill.textContent = `🏆 ${tier} • ${avgFps} FPS`;
+                    benchmarkBadgePill.classList.remove('hidden');
+                    SoundFX.playRotateSuccess();
+                }
+            }
+
+            benchAnimId = requestAnimationFrame(step);
+        }
+
+        document.getElementById('btn-gpu-bench').addEventListener('click', startGpuBenchmark);
+        btnRerunBench.addEventListener('click', startGpuBenchmark);
+        document.getElementById('btn-close-bench').addEventListener('click', () => {
+            cancelAnimationFrame(benchAnimId);
+            gpuBenchModal.classList.add('hidden');
+            gpuBenchModal.classList.remove('flex');
+        });
+
+        /* =========================================================
+           10. HARDWARE X-RAY / DEEP FINGERPRINT MODAL (FITUR #6)
+           ========================================================= */
+        const xrayModal = document.getElementById('xray-modal');
+
+        function getWebGLGpuInfo() {
+            try {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                if (!gl) return 'WebGL Tidak Didukung';
+                const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                if (debugInfo) {
+                    return gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+                }
+                return gl.getParameter(gl.RENDERER) || 'Standard GPU Renderer';
+            } catch (e) {
+                return 'Terproteksi oleh Privasi Browser';
+            }
+        }
+
+        document.getElementById('btn-xray-modal').addEventListener('click', () => {
+            SoundFX.playClick();
+            const cores = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} Logical Cores` : 'Tidak terdeteksi';
+            const ram = navigator.deviceMemory ? `~${navigator.deviceMemory} GB RAM` : 'Disembunyikan Browser';
+            const gpu = getWebGLGpuInfo();
+            const depth = `${window.screen.colorDepth || 24}-bit Color`;
+            const gamut = window.matchMedia('(color-gamut: p3)').matches ? 'Display P3 (Wide)' : 'sRGB';
+            const platform = `${navigator.platform || 'Unknown'} • ${navigator.language || 'id-ID'}`;
+
+            document.getElementById('xray-cores').textContent = cores;
+            document.getElementById('xray-ram').textContent = ram;
+            document.getElementById('xray-gpu').textContent = gpu;
+            document.getElementById('xray-color').textContent = `${depth} • ${gamut}`;
+            document.getElementById('xray-platform').textContent = platform;
+            document.getElementById('xray-ua').textContent = navigator.userAgent;
+
+            xrayModal.classList.remove('hidden');
+            xrayModal.classList.add('flex');
+        });
+
+        document.getElementById('btn-close-xray').addEventListener('click', () => {
+            xrayModal.classList.add('hidden');
+            xrayModal.classList.remove('flex');
+        });
+
+        /* =========================================================
+           11. SCREEN DEAD-PIXEL & COLOR CALIBRATION TESTER (FITUR #7)
+           ========================================================= */
+        const screenTesterOverlay = document.getElementById('screen-tester-overlay');
+        const screenColorNameEl = document.getElementById('screen-color-name');
+        const TEST_COLORS = [
+            { name: 'MERAH MURNI (#EF4444)', bg: '#ef4444', isGradient: false },
+            { name: 'HIJAU MURNI (#22C55E)', bg: '#22c55e', isGradient: false },
+            { name: 'BIRU MURNI (#3B82F6)', bg: '#3b82f6', isGradient: false },
+            { name: 'PUTIH BERSIH (#FFFFFF)', bg: '#ffffff', isGradient: false },
+            { name: 'HITAM OLED (#000000)', bg: '#000000', isGradient: false },
+            { name: 'GRADIEN SPEKTRUM HDR', bg: 'linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4, #10b981)', isGradient: true }
+        ];
+        let colorIdx = 0;
+
+        function applyScreenTestColor(idx) {
+            const item = TEST_COLORS[idx % TEST_COLORS.length];
+            screenColorNameEl.textContent = item.name;
+            if (item.isGradient) {
+                screenTesterOverlay.style.background = item.bg;
+            } else {
+                screenTesterOverlay.style.background = '';
+                screenTesterOverlay.style.backgroundColor = item.bg;
+            }
+        }
+
+        document.getElementById('btn-screen-test').addEventListener('click', () => {
+            SoundFX.playClick();
+            colorIdx = 0;
+            applyScreenTestColor(colorIdx);
+            screenTesterOverlay.classList.remove('hidden');
+            screenTesterOverlay.classList.add('flex');
+        });
+
+        screenTesterOverlay.addEventListener('click', (e) => {
+            if (e.target.id === 'btn-exit-screen-test') return;
+            SoundFX.playClick();
+            colorIdx++;
+            applyScreenTestColor(colorIdx);
+        });
+
+        document.getElementById('btn-exit-screen-test').addEventListener('click', () => {
+            screenTesterOverlay.classList.add('hidden');
+            screenTesterOverlay.classList.remove('flex');
+        });
+
+        /* =========================================================
+           12. LIVE PING & NETWORK SPARKLINE (FITUR #8)
+           ========================================================= */
+        const pingMsEl = document.getElementById('hud-ping-ms');
+        const sparkCanvas = document.getElementById('ping-sparkline');
+        const sparkCtx = sparkCanvas.getContext('2d');
+        const pingHistory = [22, 25, 21, 28, 24, 20, 26, 23, 25, 22, 24, 21];
+
+        function drawPingSparkline() {
+            const w = sparkCanvas.width;
+            const h = sparkCanvas.height;
+            sparkCtx.clearRect(0, 0, w, h);
+
+            const maxVal = Math.max(...pingHistory, 60);
+            const minVal = Math.min(...pingHistory, 5);
+            const stepX = w / (pingHistory.length - 1);
+
+            sparkCtx.beginPath();
+            pingHistory.forEach((val, idx) => {
+                const x = idx * stepX;
+                const normY = (val - minVal) / Math.max(1, maxVal - minVal);
+                const y = h - 3 - normY * (h - 6);
+                if (idx === 0) sparkCtx.moveTo(x, y);
+                else sparkCtx.lineTo(x, y);
+            });
+
+            sparkCtx.strokeStyle = latestPingMs < 60 ? '#34d399' : latestPingMs < 130 ? '#fbbf24' : '#f43f5e';
+            sparkCtx.lineWidth = 2;
+            sparkCtx.stroke();
+        }
+
+        async function measureLivePing() {
+            if (!navigator.onLine) {
+                pingMsEl.textContent = 'OFF';
+                return;
+            }
+            const t0 = performance.now();
+            try {
+                // Ping ringan menggunakan fetch ke favicon/current URL dengan cache no-store
+                await fetch(window.location.href, { method: 'HEAD', cache: 'no-store' });
+                latestPingMs = Math.max(4, Math.round(performance.now() - t0));
+            } catch (e) {
+                // Fallback estimasi RTT dari Network Information API jika offline/sandboxed
+                const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+                latestPingMs = (conn && conn.rtt) ? conn.rtt : Math.floor(18 + Math.random() * 14);
+            }
+
+            pingMsEl.textContent = `${latestPingMs} ms`;
+            pingMsEl.className = `text-[11px] font-mono font-bold ${latestPingMs < 60 ? 'text-emerald-400' : latestPingMs < 130 ? 'text-amber-400' : 'text-rose-400'}`;
+
+            pingHistory.push(latestPingMs);
+            if (pingHistory.length > 14) pingHistory.shift();
+            drawPingSparkline();
+        }
+
+        drawPingSparkline();
+        setInterval(measureLivePing, 2200);
+
+        /* =========================================================
+           13. DOWNLOADABLE FLEX CARD / EXPORT KE PNG (FITUR #9)
+           ========================================================= */
+        document.getElementById('btn-export-png').addEventListener('click', () => {
+            SoundFX.playClick();
+            const { category, isPortrait } = detectSmartDevice();
+            const themeObj = DEVICE_THEMES[category];
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const orient = isPortrait ? 'Portrait' : 'Landscape';
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 960;
+            canvas.height = 540;
+            const ctx = canvas.getContext('2d');
+
+            // Background Gradient sesuai tema aktif
+            const grad = ctx.createLinearGradient(0, 0, 960, 540);
+            if (currentVisualStyle === 'cyberpunk') {
+                grad.addColorStop(0, '#070514');
+                grad.addColorStop(1, '#260b2e');
+            } else if (currentVisualStyle === 'hacker') {
+                grad.addColorStop(0, '#020804');
+                grad.addColorStop(1, '#062b12');
+            } else {
+                grad.addColorStop(0, '#09090b');
+                grad.addColorStop(1, '#18181b');
+            }
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 960, 540);
+
+            // Border luar kartu
+            ctx.strokeStyle = themeObj.accentHex;
+            ctx.lineWidth = 4;
+            ctx.strokeRect(24, 24, 912, 492);
+
+            // Header Badge
+            ctx.fillStyle = themeObj.accentHex;
+            ctx.font = 'bold 20px monospace';
+            ctx.fillText('DEVICE RADAR v3.0 // KARTU IDENTITAS PERANGKAT', 60, 82);
+
+            // Judul Utama Perangkat
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 42px sans-serif';
+            ctx.fillText('Kamu mengakses dari:', 60, 165);
+
+            ctx.fillStyle = themeObj.accentHex;
+            ctx.font = 'bold 64px sans-serif';
+            ctx.fillText(`${themeObj.label} (${orient})`, 60, 240);
+
+            // Detail Telemetry
+            ctx.fillStyle = '#d4d4d8';
+            ctx.font = '24px monospace';
+            ctx.fillText(`• Resolusi Layar : ${w} × ${h} px (${getAspectRatioString(w, h)})`, 60, 315);
+            ctx.fillText(`• Pixel Ratio    : ${(window.devicePixelRatio || 1).toFixed(1)}x DPR`, 60, 358);
+            ctx.fillText(`• Skor GPU       : ${latestBenchResult.tier}${latestBenchResult.fps ? ` (${latestBenchResult.fps} FPS)` : ''}`, 60, 401);
+            ctx.fillText(`• Tema Visual    : ${currentVisualStyle.toUpperCase()} | Ping: ${latestPingMs}ms`, 60, 444);
+
+            // Trigger Download PNG
+            const link = document.createElement('a');
+            link.download = 'device-radar-card.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+
+            showToastMessage('Kartu identitas berhasil disimpan sebagai PNG! 🖼️');
+        });
+
+        /* =========================================================
+           14. DYNAMIC ISLAND SIMULATOR & SECRET OVERDRIVE (FITUR #10)
+           ========================================================= */
+        const dynamicIslandWrap = document.getElementById('dynamic-island-wrap');
+        document.getElementById('btn-toggle-island').addEventListener('click', () => {
+            SoundFX.playClick();
+            dynamicIslandWrap.classList.toggle('hidden');
+        });
+
+        // Secret Overdrive Mode (Klik ikon perangkat 5x cepat atau Kode Konami!)
+        const overdriveCanvas = document.getElementById('overdrive-canvas');
+        const odCtx = overdriveCanvas.getContext('2d');
+        let overdriveActive = false;
+        let odAnimId = null;
+
+        function toggleSecretOverdrive() {
+            overdriveActive = !overdriveActive;
+            if (overdriveActive) {
+                SoundFX.playOverdriveActivate();
+                document.body.classList.add('overdrive-active');
+                overdriveCanvas.classList.remove('hidden');
+                showToastMessage('🔥 SECRET OVERDRIVE MODE AKTIF! 🔥');
+                VoiceAnnouncer.speak('Mode rahasia Overdrive diaktifkan!');
+
+                overdriveCanvas.width = window.innerWidth;
+                overdriveCanvas.height = window.innerHeight;
+                const cols = Math.floor(overdriveCanvas.width / 18);
+                const drops = Array(cols).fill(1);
+
+                function drawMatrix() {
+                    if (!overdriveActive) return;
+                    odCtx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+                    odCtx.fillRect(0, 0, overdriveCanvas.width, overdriveCanvas.height);
+
+                    odCtx.fillStyle = currentVisualStyle === 'cyberpunk' ? '#ec4899' : '#22c55e';
+                    odCtx.font = '14px JetBrains Mono, monospace';
+
+                    for (let i = 0; i < drops.length; i++) {
+                        const char = String.fromCharCode(0x30A0 + Math.random() * 96);
+                        odCtx.fillText(char, i * 18, drops[i] * 18);
+                        if (drops[i] * 18 > overdriveCanvas.height && Math.random() > 0.975) {
+                            drops[i] = 0;
+                        }
+                        drops[i]++;
+                    }
+                    odAnimId = requestAnimationFrame(drawMatrix);
+                }
+                drawMatrix();
+            } else {
+                document.body.classList.remove('overdrive-active');
+                overdriveCanvas.classList.add('hidden');
+                cancelAnimationFrame(odAnimId);
+                showToastMessage('Overdrive Mode dimatikan.');
+            }
+        }
+
+        // Trigger 1: Klik ikon perangkat 5 kali dalam 2 detik
+        let iconClickTimes = [];
+        deviceIconBoxEl.addEventListener('click', () => {
+            const now = Date.now();
+            iconClickTimes.push(now);
+            iconClickTimes = iconClickTimes.filter(t => now - t < 2000);
+            if (iconClickTimes.length >= 5) {
+                iconClickTimes = [];
+                toggleSecretOverdrive();
+            }
+        });
+
+        // Trigger 2: Kode Konami (Atas, Atas, Bawah, Bawah, Kiri, Kanan, Kiri, Kanan, B, A)
+        const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+        let konamiIdx = 0;
+        window.addEventListener('keydown', (e) => {
+            const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+            if (key === KONAMI[konamiIdx]) {
+                konamiIdx++;
+                if (konamiIdx === KONAMI.length) {
+                    konamiIdx = 0;
+                    toggleSecretOverdrive();
+                }
+            } else {
+                konamiIdx = 0;
+            }
+        });
+
+        /* =========================================================
+           15. DETEKTOR "LAGI INSPECT ELEMENT" & TOAST HELPER
            ========================================================= */
         const inspectToastEl = document.getElementById('inspect-toast');
         const inspectToastTextEl = document.getElementById('inspect-toast-text');
         let resizeTimestamps = [];
         let toastHideTimer = null;
+
+        function showToastMessage(msg) {
+            inspectToastTextEl.textContent = msg;
+            inspectToastEl.classList.remove('opacity-0', '-translate-y-4');
+            inspectToastEl.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastHideTimer);
+            toastHideTimer = setTimeout(() => {
+                inspectToastEl.classList.add('opacity-0', '-translate-y-4');
+                inspectToastEl.classList.remove('opacity-100', 'translate-y-0');
+            }, 3200);
+        }
 
         const FUNNY_INSPECT_QUOTES = [
             'Ketahuan lagi mainan Inspect Element ya! 👀',
@@ -674,30 +1512,18 @@
         function trackResizeForInspectDetector() {
             const now = Date.now();
             resizeTimestamps.push(now);
-            // Simpan riwayat resize dalam 2.2 detik terakhir
             resizeTimestamps = resizeTimestamps.filter(t => now - t < 2200);
 
-            // Jika terjadi >= 6 kali perubahan ukuran dalam 2.2 detik (ciri khas drag/toggle Inspect Element)
             if (resizeTimestamps.length >= 6) {
-                resizeTimestamps = []; // reset agar tidak spam berlebihan
+                resizeTimestamps = [];
                 const randomQuote = FUNNY_INSPECT_QUOTES[Math.floor(Math.random() * FUNNY_INSPECT_QUOTES.length)];
-                inspectToastTextEl.textContent = randomQuote;
-
-                inspectToastEl.classList.remove('opacity-0', '-translate-y-4');
-                inspectToastEl.classList.add('opacity-100', 'translate-y-0');
-
-                clearTimeout(toastHideTimer);
-                toastHideTimer = setTimeout(() => {
-                    inspectToastEl.classList.add('opacity-0', '-translate-y-4');
-                    inspectToastEl.classList.remove('opacity-100', 'translate-y-0');
-                }, 3200);
+                showToastMessage(randomQuote);
             }
         }
 
         /* =========================================================
-           7. TELEMETRY TAMBAHAN: BATTERY API, NETWORK & LIVE FPS
+           16. TELEMETRY TAMBAHAN: BATTERY API, NETWORK & LIVE FPS
            ========================================================= */
-        // Battery API
         if ('getBattery' in navigator) {
             navigator.getBattery().then(battery => {
                 const updateBattery = () => {
@@ -717,24 +1543,22 @@
             batteryInfoText = 'AC Power / N/A';
         }
 
-        // Network Status
         function updateNetworkStatus() {
             const isOnline = navigator.onLine;
             const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
             const effectiveType = conn && conn.effectiveType ? ` (${conn.effectiveType.toUpperCase()})` : '';
             if (isOnline) {
                 hudNetworkEl.textContent = `Online${effectiveType}`;
-                hudNetworkEl.className = 'text-sm sm:text-base font-mono font-bold mt-1 truncate text-emerald-400';
+                hudNetworkEl.className = 'text-xs font-mono font-bold truncate text-emerald-400';
             } else {
                 hudNetworkEl.textContent = 'Offline';
-                hudNetworkEl.className = 'text-sm sm:text-base font-mono font-bold mt-1 truncate text-rose-400';
+                hudNetworkEl.className = 'text-xs font-mono font-bold truncate text-rose-400';
             }
         }
         window.addEventListener('online', updateNetworkStatus);
         window.addEventListener('offline', updateNetworkStatus);
         updateNetworkStatus();
 
-        // Live FPS Counter
         let frameCount = 0;
         let lastFpsTime = performance.now();
         function measureFPS(now) {
@@ -750,9 +1574,9 @@
         requestAnimationFrame(measureFPS);
 
         /* =========================================================
-           8. EVENT LISTENERS (Theme, Sound, Copy ID, Intip Paksa)
+           17. EVENT LISTENERS KONTROL UTAMA
            ========================================================= */
-        // Switcher 3 Gaya Tema (Glass, Cyberpunk, Hacker)
+        // Switcher 3 Gaya Tema
         const themeButtons = document.querySelectorAll('.theme-btn');
         themeButtons.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -771,6 +1595,12 @@
                 const { category } = detectSmartDevice();
                 updateAmbientStyle(DEVICE_THEMES[category]);
             });
+        });
+
+        // Toggle Voice AI (Text-to-Speech)
+        document.getElementById('btn-voice-ai').addEventListener('click', () => {
+            SoundFX.playClick();
+            VoiceAnnouncer.toggle();
         });
 
         // Tombol Mute / Unmute Suara
@@ -802,7 +1632,7 @@
             updateDashboard();
         });
 
-        // Tombol Cetak & Salin Kartu Identitas Perangkat
+        // Tombol Salin Teks Kartu Identitas Perangkat
         const btnCopyId = document.getElementById('btn-copy-id');
         const copyBtnLabel = document.getElementById('copy-btn-label');
         const clipboardHelper = document.getElementById('clipboard-helper');
@@ -816,12 +1646,13 @@
             const dpr = (window.devicePixelRatio || 1).toFixed(1) + 'x';
 
             const idCardText = [
-                '🪪 KARTU IDENTITAS PERANGKAT',
+                '🪪 KARTU IDENTITAS PERANGKAT (DEVICE RADAR v3.0)',
                 `• Perangkat  : ${deviceName}`,
                 `• Resolusi   : ${res} (${orient})`,
                 `• Pixel Ratio: ${dpr}`,
+                `• Skor GPU   : ${latestBenchResult.tier}${latestBenchResult.fps ? ` (${latestBenchResult.fps} FPS)` : ''}`,
                 `• Baterai    : ${batteryInfoText}`,
-                `• Tema Radar : ${currentVisualStyle.toUpperCase()}`
+                `• Ping       : ${latestPingMs} ms`
             ].join('\n');
 
             clipboardHelper.value = idCardText;
@@ -829,7 +1660,7 @@
             document.execCommand('copy');
 
             const originalText = copyBtnLabel.textContent;
-            copyBtnLabel.textContent = 'Tersalin ke Clipboard! ✅';
+            copyBtnLabel.textContent = 'Tersalin! ✅';
             setTimeout(() => {
                 copyBtnLabel.textContent = originalText;
             }, 2200);
@@ -839,11 +1670,18 @@
         window.addEventListener('resize', () => {
             trackResizeForInspectDetector();
             updateDashboard();
+            if (overdriveActive) {
+                overdriveCanvas.width = window.innerWidth;
+                overdriveCanvas.height = window.innerHeight;
+            }
         });
         window.addEventListener('orientationchange', updateDashboard);
 
-        // Inisialisasi awal saat halaman selesai dimuat
-        window.addEventListener('DOMContentLoaded', updateDashboard);
+        // Inisialisasi awal
+        window.addEventListener('DOMContentLoaded', () => {
+            updateDashboard();
+            measureLivePing();
+        });
         updateDashboard();
     </script>
 </body>
